@@ -51,8 +51,8 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   background: linear-gradient(100deg, #4b442f, #26352a 43%, #344434);
   box-shadow: inset 2px 1px 3px #1b1913bf, 1px 0 #fff3d7, -1px 0 #9f8257;
 }
-.letterIndex button span { position: relative; z-index: 1; pointer-events: none; }
-.letterIndex button[aria-label="ㄹ 구간"] span { top: -.6em; }
+.letterIndex button span { position: relative; z-index: 1; line-height: 1; pointer-events: none; }
+.letterIndex button[aria-label="ㄹ 구간"] span { top: -.8em; }
 .letterIndex button[aria-label="ㅎ 구간"]::before {
   box-shadow: inset 2px 1px 3px #1b1913bf, -1px 0 #9f8257;
 }
