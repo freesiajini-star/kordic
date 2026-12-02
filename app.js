@@ -1,12 +1,363 @@
-const TOTAL=5771,pages=[];let requestId=0;const pending=new Map();function fetchJSON(name){return fetch('data/'+name+'.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})}function getIndex(name){if(!pending.has(name))pending.set(name,fetchJSON(name).catch(e=>{pending.delete(name);throw e}));return pending.get(name)}function loadChunk(k){let name=String(k).padStart(3,'0');return getIndex(name).then(rows=>{rows.forEach((pg,i)=>pages[k*50+i]=pg)})}
-let p=0,target=null;const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const initials='ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ';function initial(w){let c=w.match(/[가-힣]/);return c?initials[Math.floor((c[0].charCodeAt(0)-44032)/588)]:'기타'}const sections=[["", 28], ["ㄱ", 917], ["ㄴ", 271], ["ㄷ", 468], ["ㄹ", 46], ["ㅁ", 375], ["ㅂ", 539], ["ㅅ", 634], ["ㅇ", 856], ["ㅈ", 642], ["ㅊ", 251], ["ㅋ", 61], ["ㅌ", 139], ["ㅍ", 176], ["ㅎ", 368]];let offset=0;for(const [c,n] of sections){let el=document.createElement('button');el.className='seg';el.style.top=(offset/TOTAL*100)+'%';el.style.height=(n/TOTAL*100)+'%';el.dataset.start=offset;el.dataset.count=n;el.setAttribute('aria-label',(c||'앞부분')+' 구간');el.title=(c||'앞부분')+' · '+(offset+1)+'~'+(offset+n)+'쪽';if(c){let mark=document.createElement('span');mark.className='notch';mark.textContent=c;el.append(mark)}el.onclick=e=>{let r=el.getBoundingClientRect();let ratio=e.detail===0?.5:Math.max(0,Math.min(.999999,(e.clientY-r.top)/r.height));openAt(+el.dataset.start+Math.floor(ratio*n))};$('edge').append(el);offset+=n}function closed(){requestId++;$('view').innerHTML='<div class="waiting"><h2>국어사전을 펼쳐 보세요</h2><p>왼쪽 책의 자음 색인이나 종이 위치를 눌러<br>원하는 부분을 찾아보세요.</p></div>';$('num').textContent='책장 옆면을 눌러 펼치세요'}function render(pg,i){if(!pg)return '<section class="page"></section>';return '<section class="page"><div class="guide"><b>'+esc(pg[0][0])+'</b><b>'+esc(pg.at(-1)[0])+'</b></div><div class="entries">'+pg.map((r,j)=>'<div class="entry" onclick="choose('+i+','+j+',this)"><b>'+esc(r[0])+'</b><sup>'+esc(r[2]==='0'?'':r[2])+'</sup> <small>'+esc(r[1])+'</small>'+r[3].map((s,k)=>'<div>'+(r[3].length>1?(k+1)+'. ':'')+esc(s[0])+'</div>'+s[1].map(x=>'<div class="ex">'+esc(x)+'</div>').join('')).join('')+'</div>').join('')+'</div><div class="foot">'+(i+1)+'</div></section>'}async function openAt(i){const token=++requestId;p=Math.max(0,Math.min(TOTAL-1,i));p-=p%2;const pos=p;$('num').textContent='불러오는 중…';try{await Promise.all([loadChunk(Math.floor(pos/50)),loadChunk(Math.floor(Math.min(pos+1,TOTAL-1)/50))]);if(token!==requestId)return;$('view').innerHTML='<div class="book">'+render(pages[pos],pos)+render(pages[pos+1],pos+1)+'</div>';$('num').textContent=(pos+1)+'–'+Math.min(pos+2,TOTAL)+' / '+TOTAL+'쪽';const k=Math.floor(pos/50);for(const n of [k-1,k+1])if(n>=0&&n<Math.ceil(TOTAL/50))loadChunk(n).catch(()=>{});}catch(e){if(token===requestId)$('num').textContent='불러오기 실패. 다시 페이지를 선택하세요.';}}function choose(i,j,el){if(!target)return;if(pages[i][j][0]===target){el.classList.add('hit');$('task').textContent='찾았습니다! '+target}else $('task').textContent='다시 찾아보세요: '+target}async function mission(){const token=++requestId;try{const list=await getIndex('missions');if(token!==requestId)return;target=list[Math.floor(Math.random()*list.length)];$('task').textContent='찾을 낱말: '+target;$('search').hidden=true;closed()}catch(e){$('task').textContent='미션을 불러오지 못했습니다. 다시 시도하세요.'}}function free(){target=null;$('task').textContent='';$('search').hidden=false;closed()}async function findWord(){let q=$('q').value.trim();if(!q)return;const token=++requestId;try{let list=await getIndex('search');if(token!==requestId)return;let r=list.find(r=>r[0]===q)||list.find(r=>r[0].startsWith(q));if(r)openAt(r[1]);else alert('수록된 낱말을 찾지 못했습니다.')}catch(e){alert('검색 색인을 불러오지 못했습니다. 다시 시도하세요.')}}closed();
+const TOTAL = 5771;
+const $ = id => document.getElementById(id);
+const pages = [];
+const pending = new Map();
+let requestId = 0;
+let p = 0;
+let target = null;
+let missionMode = false;
 
-const orderSets=[Array.from('ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'),Array.from('ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'),['받침 없음',...Array.from('ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ')]];
-let orderMode=0,orderCards=[],orderSelected=-1,orderResult=false,orderDrag=null;
-function orderOpen(){requestId++; $('dictionaryArea').hidden=true;$('orderGame').hidden=false;orderStart(orderMode); }
-function orderClose(){ $('dictionaryArea').hidden=false;$('orderGame').hidden=true; }
-function orderStart(m){orderMode=m;orderCards=orderSets[m].slice();do{for(let i=orderCards.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[orderCards[i],orderCards[j]]=[orderCards[j],orderCards[i]]}}while(orderCards.every((v,i)=>v===orderSets[m][i]));orderSelected=-1;orderResult=false;orderDraw();}
-function orderMove(a,b){if(a===b||a<0||b<0)return;let [v]=orderCards.splice(a,1);orderCards.splice(b,0,v);orderSelected=-1;orderResult=false;orderDraw();}
-function orderDraw(){let names=['자음 순서','모음 순서','받침 순서'];$('orderGame').innerHTML='<h2>자모 순서 맞추기</h2><div class="orderTabs">'+names.map((n,i)=>`<button class="${i===orderMode?'active':''}" onclick="orderStart(${i})">${n}</button>`).join(' ')+' <button onclick="orderClose()">사전으로 돌아가기</button></div><p>카드를 끌어서 국어사전에 나오는 순서대로 배열하세요. 카드를 누른 뒤 옮길 위치를 눌러도 됩니다.</p><div class="ordergrid">'+orderCards.map((v,i)=>`<button data-order="${i}" class="ordercell ${v.length>1?'emptyletter':''} ${i===orderSelected?'selected':''} ${orderResult?(v===orderSets[orderMode][i]?'good':'bad'):''}"><small>${i+1}</small>${v}</button>`).join('')+'</div><button onclick="orderCheck()">정답 확인</button> <button onclick="orderStart(orderMode)">다시 섞기</button><p id="orderFeedback" aria-live="polite"></p>';document.querySelectorAll('[data-order]').forEach(el=>{el.addEventListener('pointerdown',e=>{orderDrag={i:+el.dataset.order,x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId)});el.addEventListener('pointerup',e=>{if(!orderDrag)return;let d=orderDrag;orderDrag=null;let b=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-order]');if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){if(b)orderMove(d.i,+b.dataset.order);return}if(orderSelected>=0&&orderSelected!==d.i)orderMove(orderSelected,d.i);else{orderSelected=orderSelected===d.i?-1:d.i;orderDraw()}});el.addEventListener('pointercancel',()=>orderDrag=null);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();let i=+el.dataset.order;if(orderSelected>=0&&orderSelected!==i)orderMove(orderSelected,i);else{orderSelected=i;orderDraw();document.querySelector(`[data-order="${i}"]`)?.focus()}}})});}
-function orderCheck(){orderResult=true;orderDraw();let n=orderCards.filter((v,i)=>v===orderSets[orderMode][i]).length;$('orderFeedback').textContent=n===orderCards.length?'참 잘했어요! 모든 순서가 맞았습니다.':`${orderCards.length}개 중 ${n}개가 제자리에 있습니다. 색이 다른 카드를 다시 배열해 보세요.`;}
+function getIndex(name) {
+  if (!pending.has(name)) {
+    pending.set(name, fetch('data/' + name + '.json', { cache: 'force-cache' })
+      .then(response => {
+        if (!response.ok) throw Error(response.status);
+        return response.json();
+      }).catch(error => {
+        pending.delete(name);
+        throw error;
+      }));
+  }
+  return pending.get(name);
+}
 
+async function loadChunk(chunk) {
+  const rows = await getIndex(String(chunk).padStart(3, '0'));
+  rows.forEach((page, index) => { pages[chunk * 50 + index] = page; });
+}
+
+const sections = [
+  ['', 28], ['ㄱ', 917], ['ㄴ', 271], ['ㄷ', 468], ['ㄹ', 46], ['ㅁ', 375],
+  ['ㅂ', 539], ['ㅅ', 634], ['ㅇ', 856], ['ㅈ', 642], ['ㅊ', 251],
+  ['ㅋ', 61], ['ㅌ', 139], ['ㅍ', 176], ['ㅎ', 368]
+];
+let offset = 0;
+for (const [letter, count] of sections) {
+  const start = offset;
+  const segment = document.createElement('div');
+  segment.className = 'seg';
+  segment.style.top = (start / TOTAL * 100) + '%';
+  segment.style.height = (count / TOTAL * 100) + '%';
+  segment.onclick = event => {
+    const bounds = segment.getBoundingClientRect();
+    const index = Math.floor((event.clientY - bounds.top) / bounds.height * count);
+    openAt(start + Math.max(0, Math.min(count - 1, index)));
+  };
+  $('edge').append(segment);
+  if (letter) {
+    const button = document.createElement('button');
+    button.textContent = letter;
+    button.setAttribute('aria-label', letter + ' 구간');
+    button.onclick = () => openAt(start);
+    $('letterIndex').append(button);
+    segment.addEventListener('pointerenter', () => button.classList.add('highlight'));
+    segment.addEventListener('pointerleave', () => button.classList.remove('highlight'));
+    button.addEventListener('pointerenter', () => segment.classList.add('highlight'));
+    button.addEventListener('pointerleave', () => segment.classList.remove('highlight'));
+    button.addEventListener('focus', () => segment.classList.add('focused'));
+    button.addEventListener('blur', () => segment.classList.remove('focused'));
+  }
+  offset += count;
+}
+
+const escapeHTML = value => String(value).replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[character]));
+
+function closed() {
+  requestId++;
+  $('view').setAttribute('aria-busy', 'false');
+  $('view').innerHTML = '<div class="waiting"><h2>국어사전을 펼쳐 보세요</h2><p>왼쪽 책의 옆면이나 자음 색인을 눌러 보세요.</p></div>';
+  $('num').textContent = '사전 닫힘';
+}
+
+function render(page, index) {
+  if (!page) return '<section class="page"></section>';
+  const entries = page.map((row, entry) =>
+    '<article class="entry"><button class="entryWord" data-entry="' + index + ',' + entry + '">' +
+    escapeHTML(row[0]) + (row[2] === '0' ? '' : '<sup>' + escapeHTML(row[2]) + '</sup>') +
+    '</button> <small>' + escapeHTML(row[1]) + '</small>' +
+    row[3].map((sense, number) =>
+      '<div>' + (row[3].length > 1 ? (number + 1) + '. ' : '') + escapeHTML(sense[0]) + '</div>' +
+      sense[1].map(example => '<div class="ex">' + escapeHTML(example) + '</div>').join('')
+    ).join('') + '</article>'
+  ).join('');
+  return '<section class="page"><div class="guide"><b>' + escapeHTML(page[0][0]) +
+    '</b><b>' + escapeHTML(page.at(-1)[0]) + '</b></div><div class="entries">' + entries +
+    '</div><div class="pageNumber">' + (index + 1) + '</div></section>';
+}
+
+async function openAt(index) {
+  const token = ++requestId;
+  p = Math.max(0, Math.min(TOTAL - 1, index));
+  p -= p % 2;
+  const position = p;
+  const chunk = Math.floor(position / 50);
+  $('view').setAttribute('aria-busy', 'true');
+  $('num').textContent = '불러오는 중…';
+  try {
+    await loadChunk(chunk);
+    if (token !== requestId) return false;
+    $('view').innerHTML = '<div class="book">' + render(pages[position], position) +
+      render(pages[position + 1], position + 1) + '</div>';
+    $('num').textContent = (position + 1) + '–' + Math.min(position + 2, TOTAL) + ' / ' + TOTAL + '쪽';
+    for (const next of [chunk - 1, chunk + 1]) {
+      if (next >= 0 && next < Math.ceil(TOTAL / 50)) loadChunk(next).catch(() => {});
+    }
+    return true;
+  } catch {
+    if (token === requestId) $('num').textContent = '불러오기 실패. 다시 페이지를 선택하세요.';
+    return false;
+  } finally {
+    if (token === requestId) $('view').setAttribute('aria-busy', 'false');
+  }
+}
+
+function localDate() {
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-');
+}
+
+const wordbookKey = 'kordic.wordbook';
+let wordbook = { date: '', words: [] };
+try {
+  const saved = JSON.parse(localStorage.getItem(wordbookKey));
+  if (saved && Array.isArray(saved.words)) wordbook = saved;
+} catch {}
+
+function todayWords() {
+  const date = localDate();
+  if (wordbook.date !== date) wordbook = { date, words: [] };
+  return wordbook.words;
+}
+
+function renderWordbook() {
+  const words = todayWords();
+  $('wordbookEmpty').hidden = words.length > 0;
+  $('wordbookList').replaceChildren();
+  for (const { word, page } of words) {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.textContent = word;
+    button.onclick = () => openAt(page);
+    item.append(button);
+    $('wordbookList').append(item);
+  }
+}
+
+function remember(word, page) {
+  const words = todayWords();
+  if (words.some(entry => entry.word === word)) return;
+  words.unshift({ word, page });
+  try { localStorage.setItem(wordbookKey, JSON.stringify(wordbook)); } catch {}
+  renderWordbook();
+}
+
+$('view').addEventListener('click', event => {
+  const button = event.target.closest('[data-entry]');
+  if (!button) return;
+  const [page, entry] = button.dataset.entry.split(',').map(Number);
+  const word = pages[page][entry][0];
+  if (!missionMode || word === target) {
+    remember(word, page);
+    button.closest('.entry').classList.add('hit');
+    if (missionMode) $('task').textContent = '찾았습니다! ' + target;
+  } else if (target) {
+    $('task').textContent = '다시 찾아보세요: ' + target;
+  }
+});
+
+function setMissionMode(active) {
+  missionMode = active;
+  target = null;
+  $('missionMenu').setAttribute('aria-pressed', active);
+  $('freeMenu').setAttribute('aria-pressed', !active);
+  $('search').hidden = active;
+  closed();
+}
+
+let missionRequest = 0;
+async function mission() {
+  setMissionMode(true);
+  const token = ++missionRequest;
+  $('task').textContent = '미션을 불러오는 중…';
+  try {
+    const words = await getIndex('missions');
+    if (token !== missionRequest) return;
+    target = words[Math.floor(Math.random() * words.length)];
+    $('task').textContent = '찾을 낱말: ' + target;
+  } catch {
+    if (token === missionRequest) $('task').textContent = '미션을 불러오지 못했습니다. 다시 시도하세요.';
+  }
+}
+
+function free() {
+  missionRequest++;
+  setMissionMode(false);
+  $('task').textContent = '';
+}
+
+let searchRequest = 0;
+$('search').addEventListener('submit', async event => {
+  event.preventDefault();
+  const query = $('q').value.trim();
+  if (!query) return;
+  const token = ++searchRequest;
+  const pageRequest = requestId;
+  try {
+    const list = await getIndex('search');
+    if (token !== searchRequest || pageRequest !== requestId) return;
+    const result = list.find(row => row[0] === query) || list.find(row => row[0].startsWith(query));
+    if (!result) {
+      $('task').textContent = '수록된 낱말을 찾지 못했습니다.';
+      return;
+    }
+    if (await openAt(result[1])) {
+      remember(result[0], result[1]);
+      $('task').textContent = '검색 결과: ' + result[0];
+    }
+  } catch {
+    if (token === searchRequest && pageRequest === requestId) {
+      $('task').textContent = '검색 색인을 불러오지 못했습니다. 다시 시도하세요.';
+    }
+  }
+});
+
+const orderSets = [
+  Array.from('ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'),
+  Array.from('ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'),
+  ['받침 없음', ...Array.from('ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ')]
+];
+const modeNames = ['자음 순서', '모음 순서', '받침 순서'];
+let orderMode = 0;
+let orderCards = [];
+let orderSelected = -1;
+let orderDrag = null;
+let orderStarted = null;
+let orderElapsed = null;
+let timer = null;
+let orderFeedback = '';
+
+function showActivity(activity) {
+  const isOrder = activity === 'order';
+  $('dictionaryArea').hidden = isOrder;
+  $('orderGame').hidden = !isOrder;
+  $('dictionaryMenu').setAttribute('aria-pressed', !isOrder);
+  $('orderMenu').setAttribute('aria-pressed', isOrder);
+  if (isOrder && !orderCards.length) orderStart(0);
+  if (!isOrder) renderWordbook();
+}
+
+function orderStart(mode) {
+  clearInterval(timer);
+  orderMode = mode;
+  orderCards = orderSets[mode].slice();
+  do {
+    for (let index = orderCards.length - 1; index > 0; index--) {
+      const other = Math.floor(Math.random() * (index + 1));
+      [orderCards[index], orderCards[other]] = [orderCards[other], orderCards[index]];
+    }
+  } while (orderCards.every((value, index) => value === orderSets[mode][index]));
+  orderSelected = -1;
+  orderDrag = null;
+  orderStarted = null;
+  orderElapsed = null;
+  orderFeedback = '';
+  orderDraw();
+}
+
+function updateTimer() {
+  const elapsed = orderElapsed ?? (orderStarted === null ? 0 : performance.now() - orderStarted);
+  const tenths = Math.floor(elapsed / 100);
+  const minutes = String(Math.floor(tenths / 600)).padStart(2, '0');
+  const seconds = String(Math.floor(tenths / 10) % 60).padStart(2, '0');
+  $('orderTimer').textContent = minutes + ':' + seconds + '.' + tenths % 10;
+}
+
+function orderMove(from, to) {
+  if (from === to || from < 0 || to < 0 || orderElapsed !== null) return;
+  if (orderStarted === null) {
+    orderStarted = performance.now();
+    timer = setInterval(updateTimer, 100);
+  }
+  const [card] = orderCards.splice(from, 1);
+  orderCards.splice(to, 0, card);
+  orderSelected = -1;
+  orderFeedback = '';
+  orderDraw();
+}
+
+function orderChoose(index) {
+  if (orderSelected >= 0 && orderSelected !== index) {
+    orderMove(orderSelected, index);
+  } else {
+    orderSelected = orderSelected === index ? -1 : index;
+    orderDraw();
+  }
+}
+
+function orderDraw() {
+  const complete = orderElapsed !== null;
+  const focus = document.activeElement?.dataset.order;
+  $('orderGame').innerHTML = '<div class="gameHead"><nav class="orderTabs" aria-label="문제 종류">' +
+    modeNames.map((name, index) => '<button aria-pressed="' + (index === orderMode) +
+      '" onclick="orderStart(' + index + ')">' + name + '</button>').join('') +
+    '</nav><div class="timer"><span>' + (complete ? '완료 기록' : '경과 시간') +
+    '</span><span id="orderTimer" role="timer"></span></div></div>' +
+    '<p>카드를 끌거나, 카드와 옮길 위치를 차례로 눌러 사전 순서로 배열하세요.</p>' +
+    '<div class="ordergrid">' + orderCards.map((card, index) =>
+      '<button data-order="' + index + '" class="ordercell' + (card.length > 1 ? ' emptyletter' : '') +
+      '" aria-pressed="' + (index === orderSelected) + '" ' + (complete ? 'disabled' : '') +
+      '><span>' + card + '</span></button>'
+    ).join('') + '</div><div class="gameActions"><button id="checkOrder" onclick="orderCheck()" ' +
+    (complete ? 'disabled' : '') + '>정답 확인</button><button onclick="orderStart(orderMode)">다시 섞기</button>' +
+    '<p id="orderFeedback" role="status"></p></div>';
+  $('orderGame').classList.toggle('complete', complete);
+  $('orderFeedback').textContent = orderFeedback;
+  updateTimer();
+  if (complete) return;
+  if (focus !== undefined) document.querySelector('[data-order="' + focus + '"]')?.focus();
+  for (const button of $('orderGame').querySelectorAll('[data-order]')) {
+    const index = Number(button.dataset.order);
+    button.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      orderDrag = { index, id: event.pointerId, x: event.clientX, y: event.clientY };
+      button.setPointerCapture(event.pointerId);
+    });
+    button.addEventListener('pointerup', event => {
+      if (!orderDrag || event.pointerId !== orderDrag.id) return;
+      const drag = orderDrag;
+      orderDrag = null;
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) <= 8) {
+        orderChoose(index);
+        return;
+      }
+      const destination = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-order]');
+      if (destination) orderMove(drag.index, Number(destination.dataset.order));
+    });
+    button.addEventListener('pointercancel', () => { orderDrag = null; });
+    button.addEventListener('click', event => {
+      if (event.detail === 0) orderChoose(index);
+    });
+  }
+}
+
+function orderCheck() {
+  if (orderElapsed !== null) return;
+  if (!orderCards.every((card, index) => card === orderSets[orderMode][index])) {
+    orderFeedback = '순서가 아직 맞지 않아요. 다시 확인해 보세요.';
+    $('orderFeedback').textContent = orderFeedback;
+    return;
+  }
+  orderElapsed = performance.now() - orderStarted;
+  clearInterval(timer);
+  orderSelected = -1;
+  orderFeedback = modeNames[orderMode] + ' 맞히기 완료!';
+  orderDraw();
+}
+
+closed();
+renderWordbook();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) renderWordbook();
+});

@@ -1,1 +1,58 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>국어사전 탐험대</title><link rel="stylesheet" href="style.css"><header><strong>국어사전 탐험대</strong><span>한국어기초사전 전체판</span></header><main><nav><button id="orderMenu" onclick="orderOpen()">자모 순서 맞추기</button></nav><section id="orderGame" hidden></section><div id="dictionaryArea"><nav><button onclick="closed()">사전 닫기</button><button onclick="mission()">낱말 찾기</button><button onclick="free()">자유 탐색</button><span id="task"></span><span id="search"><input id="q" placeholder="낱말 검색"><button onclick="findWord()">찾기</button></span></nav><div class="dictionaryLayout"><aside class="standing"><div class="bookPhoto"><img src="assets/book.webp" alt="세워진 국어사전"><div id="edge" class="edge" title="원하는 위치를 눌러 펼치세요"></div></div><p>책의 옆면에서 원하는 위치를 눌러 보세요.</p></aside><div class="reading"><div id="view"></div><nav style="justify-content:center;margin-top:12px"><button onclick="openAt(p-20)">≪</button><button onclick="openAt(p-2)">이전</button><span id="num"></span><button onclick="openAt(p+2)">다음</button><button onclick="openAt(p+20)">≫</button></nav></div></div><div class="foot">출처: 국립국어원 한국어기초사전 (2026.11.19 제공 데이터) · 한국어 뜻풀이 및 뜻별 문장 예문 최대 1개 수록 · <a href="https://krdict.korean.go.kr/">원본 사전</a> · CC BY-SA 2.0 KR</div></div></main><script src="app.js" defer></script></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>국어사전 탐험대</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header><h1>국어사전 탐험대</h1></header>
+  <main>
+    <nav class="mainTabs" aria-label="탐험 메뉴">
+      <button id="orderMenu" aria-controls="orderGame" aria-pressed="false" onclick="showActivity('order')">자모 순서 맞히기</button>
+      <button id="dictionaryMenu" aria-controls="dictionaryArea" aria-pressed="true" onclick="showActivity('dictionary')">사전 탐색</button>
+    </nav>
+    <section id="orderGame" aria-label="자모 순서 맞히기" hidden></section>
+    <section id="dictionaryArea" aria-label="사전 탐색">
+      <nav class="dictionaryMenu" aria-label="사전 탐색 메뉴">
+        <button id="missionMenu" aria-pressed="false" onclick="mission()">낱말 찾기</button>
+        <button id="freeMenu" aria-pressed="true" onclick="free()">자유 탐색</button>
+        <button onclick="closed()">사전 닫기</button>
+        <span id="task" role="status"></span>
+        <form id="search">
+          <input id="q" aria-label="낱말 검색" placeholder="낱말 검색" required>
+          <button type="submit">찾기</button>
+        </form>
+      </nav>
+      <div class="dictionaryLayout">
+        <aside class="standing">
+          <div class="bookPhoto">
+            <img src="assets/book.png" alt="세워진 국어사전" width="1024" height="1535">
+            <div id="edge" class="edge" aria-hidden="true"></div>
+            <div id="letterIndex" class="letterIndex" role="group" aria-label="사전 자음 색인"></div>
+          </div>
+          <p class="bookTip">책 옆면이나 자음 색인을 눌러 펼쳐 보세요.</p>
+          <section class="wordbook" aria-labelledby="wordbookTitle">
+            <h2 id="wordbookTitle">내 단어장</h2>
+            <p id="wordbookEmpty">오늘 찾은 낱말이 여기에 모여요.</p>
+            <ul id="wordbookList"></ul>
+          </section>
+        </aside>
+        <div class="reading">
+          <div id="view" aria-busy="false"></div>
+          <nav class="pagination" aria-label="책장 넘기기">
+            <button type="button" aria-label="열 장 앞으로" onclick="openAt(p-20)">≪</button>
+            <button type="button" onclick="openAt(p-2)">이전</button>
+            <span id="num" role="status"></span>
+            <button type="button" onclick="openAt(p+2)">다음</button>
+            <button type="button" aria-label="열 장 뒤로" onclick="openAt(p+20)">≫</button>
+          </nav>
+        </div>
+      </div>
+      <footer>출처: 국립국어원 한국어기초사전 (2026.11.19 제공 데이터) · 한국어 뜻풀이 및 뜻별 문장 예문 최대 1개 수록 · <a href="https://krdict.korean.go.kr/">원본 사전</a> · CC BY-SA 2.0 KR</footer>
+    </section>
+  </main>
+</body>
+</html>
