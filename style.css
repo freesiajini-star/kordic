@@ -77,7 +77,8 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .bookTip { margin: 8px 0 12px; text-align: center; }
 .wordbook { background: #fcf7ed; padding: 12px; border: 1px solid var(--line); border-radius: 9px; }
 .wordbook h2 { margin: 0; font-size: 1rem; }
-.wordbookHeading { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.wordbookHeading { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; }
+.wordbookTitleRow { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .wordbook p { margin: 6px 0 0; }
 .wordbook ul { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin: 8px 0 0; padding: 0; }
 .wordbook ul:empty { display: none; }
@@ -89,11 +90,11 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   padding: 0; border-color: transparent; background: transparent; color: #756b5d; line-height: 1;
 }
 .wordbook #clearWordbook {
-  padding: 3px 0; border: 0; background: transparent; color: #796f61; font-size: .75rem;
+  margin-left: auto; padding: 3px 0; border: 0; background: transparent; color: #796f61; font-size: .75rem;
 }
 .wordbook #clearWordbook:hover { color: var(--ink); text-decoration: underline; }
-.wordbookSort { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-.wordbook .wordbookSort button { font-size: .75rem; }
+.wordbookSort { display: flex; gap: 3px; }
+.wordbook .wordbookSort button { padding-inline: 4px; font-size: .7rem; }
 .reading { min-width: 0; }
 .pageRuler { margin-bottom: 12px; }
 .rulerHeading {

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>국어사전 탐험대</title>
-  <link rel="stylesheet" href="style.css?v=exploration-26">
+  <link rel="stylesheet" href="style.css?v=exploration-27">
   <script src="app.js?v=exploration-26" defer></script>
 </head>
 <body>
@@ -40,14 +40,16 @@
           <p class="bookTip">책의 반달 색인을 눌러 펼쳐 보세요.</p>
           <section class="wordbook" aria-labelledby="wordbookTitle">
             <div class="wordbookHeading">
-              <h2 id="wordbookTitle">내 단어장</h2>
+              <div class="wordbookTitleRow">
+                <h2 id="wordbookTitle">내 단어장</h2>
+                <div id="wordbookSort" class="wordbookSort" role="group" aria-label="단어장 정렬" hidden>
+                  <button id="wordbookRecent" type="button" aria-pressed="true">탐색순</button>
+                  <button id="wordbookAlphabetical" type="button" aria-pressed="false">가나다순</button>
+                </div>
+              </div>
               <button id="clearWordbook" type="button" hidden>전체 지우기</button>
             </div>
             <p id="wordbookEmpty">오늘 찾은 낱말이 여기에 모여요.</p>
-            <div id="wordbookSort" class="wordbookSort" role="group" aria-label="단어장 정렬" hidden>
-              <button id="wordbookRecent" type="button" aria-pressed="true">탐색순</button>
-              <button id="wordbookAlphabetical" type="button" aria-pressed="false">가나다순</button>
-            </div>
             <ul id="wordbookList"></ul>
           </section>
         </aside>
