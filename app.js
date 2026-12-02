@@ -26,35 +26,41 @@ async function loadChunk(chunk) {
   rows.forEach((page, index) => { pages[chunk * 50 + index] = page; });
 }
 
-// Each count is the number of search-index entries within the section's page range.
-const sections = [
-  ['', 28, 268], ['ㄱ', 917, 9085], ['ㄴ', 271, 2590], ['ㄷ', 468, 4350],
-  ['ㄹ', 46, 379], ['ㅁ', 375, 3761], ['ㅂ', 539, 5213],
-  ['ㅅ', 634, 6432], ['ㅇ', 856, 8429], ['ㅈ', 642, 6363],
-  ['ㅊ', 251, 2601], ['ㅋ', 61, 567], ['ㅌ', 139, 1245],
-  ['ㅍ', 176, 1639], ['ㅎ', 368, 3633]
+// Zero-based page and entry offsets of the first headword in each section.
+const sectionStarts = [
+  ['', 0, 0], ['ㄱ', 27, 265], ['ㄴ', 944, 9349], ['ㄷ', 1215, 11937],
+  ['ㄹ', 1683, 16292], ['ㅁ', 1729, 16666], ['ㅂ', 2104, 20430],
+  ['ㅅ', 2643, 25638], ['ㅇ', 3278, 32078], ['ㅈ', 4133, 40501],
+  ['ㅊ', 4775, 46867], ['ㅋ', 5026, 49468], ['ㅌ', 5087, 50035],
+  ['ㅍ', 5226, 51275], ['ㅎ', 5403, 52922]
 ];
-const totalWords = sections.reduce((total, section) => total + section[2], 0);
-let pageOffset = 0;
-let wordOffset = 0;
-let letterIndex = 0;
+const totalWords = 56555;
+const secondTrackStart = 9;
 const rulerHint = $('rulerPreview').textContent;
 const showRulerPage = (label, start, end = start) => {
   $('rulerPreview').textContent = label + ' · ' + (start + 1) +
     (start === end ? '' : '–' + (end + 1)) + '쪽';
 };
-for (const [letter, pageCount, wordCount] of sections) {
-  const start = pageOffset;
+for (const [index, [letter, start, wordOffset]] of sectionStarts.entries()) {
+  const [, nextPage, nextWord] = sectionStarts[index + 1] ?? ['', TOTAL, totalWords];
+  const end = index === sectionStarts.length - 1 ? TOTAL - 1 : nextPage;
+  const wordCount = nextWord - wordOffset;
   const label = letter || '앞부분';
   const segment = document.createElement('div');
   segment.className = 'seg';
   segment.style.left = (wordOffset / totalWords * 100) + '%';
   segment.style.width = (wordCount / totalWords * 100) + '%';
-  if (wordCount / totalWords >= .035) segment.textContent = letter;
+  if (letter) {
+    const marker = document.createElement('span');
+    marker.textContent = letter;
+    marker.className = 'rulerLetter';
+    if ('ㄹㅋㅍ'.includes(letter)) marker.classList.add('lower');
+    segment.append(marker);
+  }
   const pageAt = event => {
     const bounds = segment.getBoundingClientRect();
-    const index = Math.floor((event.clientX - bounds.left) / bounds.width * pageCount);
-    return start + Math.max(0, Math.min(pageCount - 1, index));
+    const offset = Math.floor((event.clientX - bounds.left) / bounds.width * (end - start + 1));
+    return Math.max(start, Math.min(end, start + offset));
   };
   segment.onclick = event => openAt(pageAt(event));
   segment.addEventListener('pointermove', event => showRulerPage(label, pageAt(event)));
@@ -64,11 +70,12 @@ for (const [letter, pageCount, wordCount] of sections) {
     const button = document.createElement('button');
     button.textContent = letter;
     button.setAttribute('aria-label', letter + ' 구간');
-    const secondTrack = letterIndex >= 8;
-    const progress = secondTrack ? (letterIndex - 8) / 5 : letterIndex / 7;
-    button.style.top = (7 + progress * 82) + '%';
-    button.style.left = ((secondTrack ? 52 : 9) + progress * 31) + '%';
-    letterIndex++;
+    const secondTrack = index >= secondTrackStart;
+    const firstWord = sectionStarts[secondTrack ? secondTrackStart : 1][2];
+    const lastStart = sectionStarts[secondTrack ? sectionStarts.length - 1 : secondTrackStart - 1][2];
+    const progress = (wordOffset - firstWord) / (lastStart - firstWord);
+    button.style.top = (3 + progress * 88) + '%';
+    button.style.left = ((secondTrack ? 48 : 1) + progress * 42) + '%';
     button.onclick = () => openAt(start);
     $('letterIndex').append(button);
     segment.addEventListener('pointerenter', () => button.classList.add('highlight'));
@@ -76,7 +83,7 @@ for (const [letter, pageCount, wordCount] of sections) {
     for (const [enter, leave, state] of [['pointerenter', 'pointerleave', 'highlight'], ['focus', 'blur', 'focused']]) {
       button.addEventListener(enter, () => {
         segment.classList.add(state);
-        showRulerPage(label, start, start + pageCount - 1);
+        showRulerPage(label, start, end);
       });
       button.addEventListener(leave, () => {
         segment.classList.remove(state);
@@ -84,8 +91,6 @@ for (const [letter, pageCount, wordCount] of sections) {
       });
     }
   }
-  pageOffset += pageCount;
-  wordOffset += wordCount;
 }
 
 const escapeHTML = value => String(value).replace(/[&<>"']/g, character => ({
