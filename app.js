@@ -191,7 +191,7 @@ function renderWordbook() {
       const headword = $('view').querySelector('[data-entry="' + page + ',' + match + '"]');
       const article = headword?.closest('.entry');
       if (!article) return;
-      article.classList.add('wordbookHit');
+      article.classList.add('softHit');
       article.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     };
     const remove = document.createElement('button');
@@ -234,7 +234,7 @@ $('view').addEventListener('click', event => {
   const word = pages[page][entry][0];
   if (!missionMode || word === target) {
     remember(word, page, entry);
-    button.closest('.entry').classList.add('hit');
+    button.closest('.entry').classList.add(missionMode ? 'hit' : 'softHit');
     if (missionMode) $('task').textContent = '찾았습니다! ' + target;
   } else if (target) {
     $('task').textContent = '다시 찾아보세요: ' + target;
