@@ -69,7 +69,6 @@ for (const [index, [letter, start, wordOffset]] of sectionStarts.entries()) {
   if (letter) {
     const bookBand = document.createElement('div');
     bookBand.className = 'bookBand';
-    bookBand.style.left = segment.style.left;
     bookBand.style.width = segment.style.width;
     $('bookBands').append(bookBand);
     const button = document.createElement('button');
@@ -83,6 +82,8 @@ for (const [index, [letter, start, wordOffset]] of sectionStarts.entries()) {
     const progress = (wordOffset - firstWord) / (lastStart - firstWord);
     button.style.top = (3 + progress * 88) + '%';
     button.style.left = ((secondTrack ? 48 : 1) + progress * 42) + '%';
+    bookBand.style.top = button.style.top;
+    bookBand.style.left = button.style.left;
     button.onclick = () => openAt(start);
     $('letterIndex').append(button);
     segment.addEventListener('pointerenter', () => button.classList.add('highlight'));
