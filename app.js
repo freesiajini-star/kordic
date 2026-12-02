@@ -36,8 +36,6 @@ const sectionStarts = [
 ];
 const totalWords = 56555;
 const secondTrackStart = 9;
-let previousBookBand;
-let previousBookLeft = 0;
 const rulerHint = $('rulerPreview').textContent;
 const showRulerPage = (label, start, end = start) => {
   $('rulerPreview').textContent = label + ' · ' + (start + 1) +
@@ -71,6 +69,8 @@ for (const [index, [letter, start, wordOffset]] of sectionStarts.entries()) {
   if (letter) {
     const bookBand = document.createElement('div');
     bookBand.className = 'bookBand';
+    bookBand.style.left = segment.style.left;
+    bookBand.style.width = segment.style.width;
     $('bookBands').append(bookBand);
     const button = document.createElement('button');
     const glyph = document.createElement('span');
@@ -82,16 +82,7 @@ for (const [index, [letter, start, wordOffset]] of sectionStarts.entries()) {
     const lastStart = sectionStarts[secondTrack ? sectionStarts.length - 1 : secondTrackStart - 1][2];
     const progress = (wordOffset - firstWord) / (lastStart - firstWord);
     button.style.top = (3 + progress * 88) + '%';
-    const horizontalWord = letter === 'ㄹ'
-      ? (sectionStarts[index - 1][2] + nextWord) / 2
-      : wordOffset;
-    const horizontalProgress = (horizontalWord - firstWord) / (lastStart - firstWord);
-    const bookLeft = (secondTrack ? 48 : 1) + horizontalProgress * 42;
-    button.style.left = bookBand.style.left = bookLeft + '%';
-    if (previousBookBand) previousBookBand.style.width = (bookLeft - previousBookLeft) + '%';
-    bookBand.style.width = (100 - bookLeft) + '%';
-    previousBookBand = bookBand;
-    previousBookLeft = bookLeft;
+    button.style.left = segment.style.left;
     button.onclick = () => openAt(start);
     $('letterIndex').append(button);
     segment.addEventListener('pointerenter', () => button.classList.add('highlight'));
