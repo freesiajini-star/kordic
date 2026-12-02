@@ -142,6 +142,7 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .entry small { color: #716048; }
 .ex { color: rgb(52 44 33 / 69%); font-size: 13px; }
 .entry.hit { background: #f5df9c; }
+.entry.wordbookHit { background: #776b5b24; }
 .pageNumber { text-align: center; margin-top: auto; padding-top: 8px; font-size: .82rem; }
 .pagination { justify-content: center; margin-top: 16px; }
 #num { min-width: 135px; text-align: center; font-size: .88rem; }

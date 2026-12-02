@@ -191,7 +191,7 @@ function renderWordbook() {
       const headword = $('view').querySelector('[data-entry="' + page + ',' + match + '"]');
       const article = headword?.closest('.entry');
       if (!article) return;
-      article.classList.add('hit');
+      article.classList.add('wordbookHit');
       article.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     };
     const remove = document.createElement('button');
