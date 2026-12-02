@@ -1,0 +1,1 @@
+GitHub 저장소 루트에 index.html, style.css, app.js, data 폴더를 그대로 업로드하세요. GitHub Pages를 활성화하세요. 로컬에서 파일 더블클릭은 fetch 보안 제한으로 사전 본문이 열리지 않을 수 있습니다. 로컬 테스트: python -m http.server 8000 실행 후 http://localhost:8000 접속.
