@@ -48,6 +48,11 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   background: linear-gradient(100deg, #4b442f, #26352a 43%, #344434);
   box-shadow: inset 2px 1px 3px #1b1913bf, 1px 0 #fff3d7, -1px 0 #9f8257;
 }
+/* ㄹ and ㅁ start close together. Keep their heights and separate their hit targets. */
+.letterIndex button[aria-label="ㄹ 구간"] { transform: translateX(-100%); }
+.letterIndex button[aria-label="ㅎ 구간"]::before {
+  box-shadow: inset 2px 1px 3px #1b1913bf, -1px 0 #9f8257;
+}
 .letterIndex button:hover, .letterIndex button:focus-visible { background: transparent; }
 .letterIndex button:hover::before, .letterIndex button:focus-visible::before, .letterIndex button.highlight::before {
   background: #27465e; box-shadow: inset 2px 1px 4px #14263a, 0 0 0 2px #e5b759;
