@@ -42,11 +42,14 @@ for (const [letter, pageCount, wordCount] of sections) {
   const start = pageOffset;
   const segment = document.createElement('div');
   segment.className = 'seg';
-  segment.style.top = (wordOffset / totalWords * 100) + '%';
-  segment.style.height = (wordCount / totalWords * 100) + '%';
+  const left = (wordOffset / totalWords * 100) + '%';
+  const top = letterIndex * 5 + '%';
+  segment.style.left = left;
+  segment.style.top = top;
+  segment.style.width = (wordCount / totalWords * 100) + '%';
   segment.onclick = event => {
     const bounds = segment.getBoundingClientRect();
-    const index = Math.floor((event.clientY - bounds.top) / bounds.height * pageCount);
+    const index = Math.floor((event.clientX - bounds.left) / bounds.width * pageCount);
     openAt(start + Math.max(0, Math.min(pageCount - 1, index)));
   };
   $('edge').append(segment);
@@ -54,11 +57,8 @@ for (const [letter, pageCount, wordCount] of sections) {
     const button = document.createElement('button');
     button.textContent = letter;
     button.setAttribute('aria-label', letter + ' 구간');
-    button.style.top = (wordOffset / totalWords * 100) + '%';
-    // Read down the first diagonal, then down the second, as in a thumb index.
-    const secondRow = letterIndex >= 8;
-    button.style.left = (secondRow ? 42.5 + (letterIndex - 8) * 8 : 2 + letterIndex * 5) + '%';
-    if (secondRow || letter === 'ㄹ') button.classList.add('compactNotch');
+    button.style.top = top;
+    button.style.left = left;
     letterIndex++;
     button.onclick = () => openAt(start);
     $('letterIndex').append(button);
