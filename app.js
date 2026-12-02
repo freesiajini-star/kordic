@@ -26,28 +26,35 @@ async function loadChunk(chunk) {
   rows.forEach((page, index) => { pages[chunk * 50 + index] = page; });
 }
 
+// Each count is the number of search-index entries within the section's page range.
 const sections = [
-  ['', 28], ['ㄱ', 917], ['ㄴ', 271], ['ㄷ', 468], ['ㄹ', 46], ['ㅁ', 375],
-  ['ㅂ', 539], ['ㅅ', 634], ['ㅇ', 856], ['ㅈ', 642], ['ㅊ', 251],
-  ['ㅋ', 61], ['ㅌ', 139], ['ㅍ', 176], ['ㅎ', 368]
+  ['', 28, 268], ['ㄱ', 917, 9085, 0], ['ㄴ', 271, 2590, 0], ['ㄷ', 468, 4350, 1],
+  ['ㄹ', 46, 379, 0], ['ㅁ', 375, 3761, 1], ['ㅂ', 539, 5213, 0],
+  ['ㅅ', 634, 6432, 0], ['ㅇ', 856, 8429, 0], ['ㅈ', 642, 6363, 1],
+  ['ㅊ', 251, 2601, 1], ['ㅋ', 61, 567, 0], ['ㅌ', 139, 1245, 2],
+  ['ㅍ', 176, 1639, 1], ['ㅎ', 368, 3633, 0]
 ];
-let offset = 0;
-for (const [letter, count] of sections) {
-  const start = offset;
+const totalWords = sections.reduce((total, section) => total + section[2], 0);
+let pageOffset = 0;
+let wordOffset = 0;
+for (const [letter, pageCount, wordCount, lane] of sections) {
+  const start = pageOffset;
   const segment = document.createElement('div');
   segment.className = 'seg';
-  segment.style.top = (start / TOTAL * 100) + '%';
-  segment.style.height = (count / TOTAL * 100) + '%';
+  segment.style.top = (wordOffset / totalWords * 100) + '%';
+  segment.style.height = (wordCount / totalWords * 100) + '%';
   segment.onclick = event => {
     const bounds = segment.getBoundingClientRect();
-    const index = Math.floor((event.clientY - bounds.top) / bounds.height * count);
-    openAt(start + Math.max(0, Math.min(count - 1, index)));
+    const index = Math.floor((event.clientY - bounds.top) / bounds.height * pageCount);
+    openAt(start + Math.max(0, Math.min(pageCount - 1, index)));
   };
   $('edge').append(segment);
   if (letter) {
     const button = document.createElement('button');
     button.textContent = letter;
     button.setAttribute('aria-label', letter + ' 구간');
+    button.style.top = ((wordOffset + wordCount / 2) / totalWords * 100) + '%';
+    button.style.left = (18 + lane * 31) + '%';
     button.onclick = () => openAt(start);
     $('letterIndex').append(button);
     segment.addEventListener('pointerenter', () => button.classList.add('highlight'));
@@ -57,7 +64,8 @@ for (const [letter, count] of sections) {
     button.addEventListener('focus', () => segment.classList.add('focused'));
     button.addEventListener('blur', () => segment.classList.remove('focused'));
   }
-  offset += count;
+  pageOffset += pageCount;
+  wordOffset += wordCount;
 }
 
 const escapeHTML = value => String(value).replace(/[&<>"']/g, character => ({
@@ -250,6 +258,7 @@ function showActivity(activity) {
 
 function orderStart(mode) {
   clearInterval(timer);
+  clearOrderDrag();
   orderMode = mode;
   orderCards = orderSets[mode].slice();
   do {
@@ -259,7 +268,6 @@ function orderStart(mode) {
     }
   } while (orderCards.every((value, index) => value === orderSets[mode][index]));
   orderSelected = -1;
-  orderDrag = null;
   orderStarted = null;
   orderElapsed = null;
   orderFeedback = '';
@@ -296,6 +304,58 @@ function orderChoose(index) {
   }
 }
 
+function clearOrderDrag() {
+  if (!orderDrag) return;
+  orderDrag.preview?.remove();
+  orderDrag.source.classList.remove('dragSource');
+  orderDrag.marker?.classList.remove('insertBefore', 'insertAfter');
+  orderDrag = null;
+}
+
+function updateOrderDrag(event, drag) {
+  const { clientX: x, clientY: y } = event;
+  if (!drag.preview) {
+    if (Math.hypot(x - drag.x, y - drag.y) <= 8) return;
+    const bounds = drag.source.getBoundingClientRect();
+    const preview = document.createElement('div');
+    preview.className = drag.source.className + ' dragPreview';
+    preview.setAttribute('aria-hidden', 'true');
+    preview.append(drag.source.firstElementChild.cloneNode(true));
+    preview.style.width = bounds.width + 'px';
+    preview.style.height = bounds.height + 'px';
+    document.body.append(preview);
+    drag.preview = preview;
+    drag.source.classList.add('dragSource');
+  }
+  drag.preview.style.left = x + 'px';
+  drag.preview.style.top = y + 'px';
+  drag.marker?.classList.remove('insertBefore', 'insertAfter');
+  drag.marker = null;
+  drag.destination = null;
+
+  const grid = drag.source.parentElement;
+  const bounds = grid.getBoundingClientRect();
+  if (x < bounds.left - 12 || x > bounds.right + 12 ||
+      y < bounds.top - 12 || y > bounds.bottom + 12) return;
+
+  // Comparing the card rectangles also supports dropping directly into a gap.
+  let closest = Infinity;
+  let after = false;
+  for (const card of grid.children) {
+    const rect = card.getBoundingClientRect();
+    const dx = Math.max(rect.left - x, x - rect.right, 0);
+    const dy = Math.max(rect.top - y, y - rect.bottom, 0);
+    const distance = dx * dx + 4 * dy * dy;
+    if (distance >= closest) continue;
+    closest = distance;
+    drag.marker = card;
+    after = x >= (rect.left + rect.right) / 2;
+  }
+  const boundary = Number(drag.marker.dataset.order) + Number(after);
+  drag.destination = boundary - Number(drag.index < boundary);
+  drag.marker.classList.add(after ? 'insertAfter' : 'insertBefore');
+}
+
 function orderDraw() {
   const complete = orderElapsed !== null;
   const focus = document.activeElement?.dataset.order;
@@ -320,22 +380,26 @@ function orderDraw() {
   for (const button of $('orderGame').querySelectorAll('[data-order]')) {
     const index = Number(button.dataset.order);
     button.addEventListener('pointerdown', event => {
-      if (!event.isPrimary || event.button !== 0) return;
-      orderDrag = { index, id: event.pointerId, x: event.clientX, y: event.clientY };
+      if (!event.isPrimary || event.button !== 0 || orderDrag) return;
+      orderDrag = { index, source: button, id: event.pointerId, x: event.clientX, y: event.clientY };
       button.setPointerCapture(event.pointerId);
     });
-    button.addEventListener('pointerup', event => {
-      if (!orderDrag || event.pointerId !== orderDrag.id) return;
-      const drag = orderDrag;
-      orderDrag = null;
-      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) <= 8) {
-        orderChoose(index);
-        return;
-      }
-      const destination = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-order]');
-      if (destination) orderMove(drag.index, Number(destination.dataset.order));
+    button.addEventListener('pointermove', event => {
+      if (orderDrag?.id === event.pointerId) updateOrderDrag(event, orderDrag);
     });
-    button.addEventListener('pointercancel', () => { orderDrag = null; });
+    button.addEventListener('pointerup', event => {
+      if (orderDrag?.id !== event.pointerId) return;
+      const drag = orderDrag;
+      updateOrderDrag(event, drag);
+      clearOrderDrag();
+      if (!drag.preview) orderChoose(index);
+      else if (drag.destination !== null) orderMove(drag.index, drag.destination);
+    });
+    for (const type of ['pointercancel', 'lostpointercapture']) {
+      button.addEventListener(type, event => {
+        if (orderDrag?.id === event.pointerId) clearOrderDrag();
+      });
+    }
     button.addEventListener('click', event => {
       if (event.detail === 0) orderChoose(index);
     });
