@@ -130,8 +130,8 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .entry { break-inside: avoid; margin-bottom: 9px; overflow-wrap: anywhere; font-size: 15px; line-height: 1.45; }
 .entryWord { min-height: 0; padding: 0; border: 0; border-radius: 2px; background: transparent; color: #233e33; text-align: left; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
 .entryWord sup { padding-left: 2px; }
-.entry small, .ex { color: #716048; }
-.ex { font-size: 13px; }
+.entry small { color: #716048; }
+.ex { color: rgb(52 44 33 / 69%); font-size: 13px; }
 .entry.hit { background: #f5df9c; }
 .pageNumber { text-align: center; margin-top: auto; padding-top: 8px; font-size: .82rem; }
 .pagination { justify-content: center; margin-top: 16px; }
