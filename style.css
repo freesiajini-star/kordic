@@ -40,7 +40,7 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .seg:hover, .seg.highlight, .seg.focused { background: #98621c30; }
 .letterIndex { pointer-events: none; }
 .letterIndex button {
-  position: absolute; display: grid; place-items: center; transform: translate(-50%, -50%);
+  position: absolute; display: grid; place-items: center;
   width: 24%; height: min(3.5%, 26px);
   min-height: 0; padding: 0; border: 0; background: transparent; isolation: isolate;
   font-size: clamp(.55rem, 1vw, .76rem); font-weight: 650; color: #e9dfc4;

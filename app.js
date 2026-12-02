@@ -54,11 +54,11 @@ for (const [letter, pageCount, wordCount] of sections) {
     const button = document.createElement('button');
     button.textContent = letter;
     button.setAttribute('aria-label', letter + ' 구간');
-    button.style.top = ((wordOffset + wordCount / 2) / totalWords * 100) + '%';
+    button.style.top = (wordOffset / totalWords * 100) + '%';
     // Read down the first diagonal, then down the second, as in a thumb index.
     const secondRow = letterIndex >= 8;
-    button.style.left = (secondRow ? 50 + (letterIndex - 8) * 8 : 14 + letterIndex * 5) + '%';
-    if (secondRow) button.classList.add('compactNotch');
+    button.style.left = (secondRow ? 42.5 + (letterIndex - 8) * 8 : 2 + letterIndex * 5) + '%';
+    if (secondRow || letter === 'ㄹ') button.classList.add('compactNotch');
     letterIndex++;
     button.onclick = () => openAt(start);
     $('letterIndex').append(button);
