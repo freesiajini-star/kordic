@@ -180,6 +180,8 @@ function renderWordbook() {
   for (const { word, page, entry } of words) {
     const item = document.createElement('li');
     const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'savedWord';
     button.textContent = word;
     button.onclick = async () => {
       if (!await openAt(page)) return;
@@ -192,7 +194,18 @@ function renderWordbook() {
       article.classList.add('hit');
       article.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     };
-    item.append(button);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'removeWord';
+    remove.setAttribute('aria-label', word + ' 삭제');
+    remove.textContent = '×';
+    remove.onclick = () => {
+      const current = todayWords();
+      const index = current.findIndex(saved => saved.word === word);
+      if (index >= 0) current.splice(index, 1);
+      saveWordbook();
+    };
+    item.append(button, remove);
     $('wordbookList').append(item);
   }
 }
