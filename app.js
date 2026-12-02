@@ -332,6 +332,7 @@ let orderFeedback = '';
 function showActivity(activity) {
   const isOrder = activity === 'order';
   $('dictionaryArea').hidden = isOrder;
+  $('dictionaryTools').hidden = isOrder;
   $('orderGame').hidden = !isOrder;
   $('dictionaryMenu').setAttribute('aria-pressed', !isOrder);
   $('orderMenu').setAttribute('aria-pressed', isOrder);

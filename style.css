@@ -13,7 +13,11 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; }
-header { background: #14243b; color: #f8e7bc; padding: 17px max(20px, calc((100vw - 1380px) / 2)); border-bottom: 3px solid #b68a41; }
+.siteHeader {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: start; gap: 14px 28px;
+  background: #14243b; color: #f8e7bc; padding: 10px max(20px, calc((100vw - 1380px) / 2));
+  border-bottom: 3px solid #b68a41;
+}
 h1 { margin: 0; font-size: clamp(1.2rem, 3vw, 1.7rem); }
 main { max-width: 1420px; margin: auto; padding: 18px 20px 24px; }
 button, input { font: inherit; color: inherit; }
@@ -24,12 +28,16 @@ button:disabled { cursor: default; }
 button[aria-pressed="true"], #checkOrder { color: #fff8e8; background: var(--ink); border-color: var(--ink); }
 button[aria-pressed="true"]:hover, #checkOrder:hover:not(:disabled) { background: #304967; }
 nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.mainTabs { margin-bottom: 16px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
-.mainTabs button { min-width: min(158px, 42vw); min-height: 44px; font-weight: 700; }
-.dictionaryMenu { margin-bottom: 14px; }
+.headerMenus { min-width: 0; }
+.headerMenus button, .headerMenus input { color: var(--ink); }
+.headerMenus button[aria-pressed="true"] { background: #f3d99b; border-color: #f3d99b; color: var(--ink); }
+.headerMenus button[aria-pressed="true"]:hover { background: #ffe7ae; }
+.mainTabs button { min-height: 36px; font-weight: 700; }
+.dictionaryMenu { margin-top: 6px; padding-left: 10px; border-left: 2px solid #b68a41; gap: 5px; }
+.dictionaryMenu button, .dictionaryMenu #q { min-height: 30px; font-size: .85rem; padding-block: 4px; }
 #search { margin-left: auto; flex-wrap: nowrap; }
 #q { min-width: 0; width: min(220px, 48vw); min-height: 36px; background: #fffcf6; border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; }
-#task { color: var(--muted); font-weight: 650; }
+#task { color: #f8e7bc; font-size: .85rem; font-weight: 650; overflow-wrap: anywhere; }
 .dictionaryLayout { display: grid; grid-template-columns: clamp(224px, 33.6vw, 355.6px) minmax(0, 1fr); gap: clamp(12px, 2vw, 28px); align-items: start; }
 .standing { min-width: 0; }
 .bookPhoto { position: relative; width: 100%; }
@@ -187,7 +195,28 @@ footer a { color: inherit; }
 @media (max-width: 850px) {
   .ordergrid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
+@media (orientation: landscape) and (min-width: 740px) {
+  body { display: grid; height: 100dvh; grid-template-rows: auto minmax(0, 1fr); }
+  main { width: 100%; min-height: 0; overflow: auto; padding: 8px 16px; }
+  #dictionaryArea { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .dictionaryLayout {
+    min-height: 0; grid-template-columns: clamp(152px, 22vw, 320px) minmax(0, 1fr); align-items: stretch;
+  }
+  .standing { min-height: 0; overflow: auto; }
+  .bookPhoto { width: min(100%, calc((100dvh - 240px) * .665)); margin-inline: auto; }
+  .bookTip { margin: 3px 0 5px; }
+  .reading { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .pageRuler { margin-bottom: 7px; }
+  .edge { height: 34px; }
+  #view { min-height: 0; overflow: auto; padding: 1px 5px 10px; }
+  .book, .waiting { min-height: 100%; }
+  .page { min-height: 0; padding-block: 10px 8px; padding-inline: clamp(10px, 1.4vw, 22px); }
+  .pagination { margin-top: 4px; }
+  .pagination button { min-height: 30px; padding-block: 3px; }
+  footer { margin-top: 5px; font-size: .72rem; }
+}
 @media (max-width: 580px) {
+  .siteHeader { grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 8px 12px; }
   main { padding: 12px; }
   #search { margin-left: 0; }
   .dictionaryLayout { grid-template-columns: minmax(0, 1fr); }

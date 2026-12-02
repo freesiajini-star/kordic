@@ -4,19 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>국어사전 탐험대</title>
-  <link rel="stylesheet" href="style.css?v=exploration-25">
-  <script src="app.js?v=exploration-25" defer></script>
+  <link rel="stylesheet" href="style.css?v=exploration-26">
+  <script src="app.js?v=exploration-26" defer></script>
 </head>
 <body>
-  <header><h1>국어사전 탐험대</h1></header>
-  <main>
-    <nav class="mainTabs" aria-label="탐험 메뉴">
+  <header class="siteHeader">
+    <h1>국어사전 탐험대</h1>
+    <div class="headerMenus">
+      <nav class="mainTabs" aria-label="탐험 메뉴">
       <button id="orderMenu" aria-controls="orderGame" aria-pressed="false" onclick="showActivity('order')">자모 순서 맞히기</button>
       <button id="dictionaryMenu" aria-controls="dictionaryArea" aria-pressed="true" onclick="showActivity('dictionary')">사전 탐색</button>
-    </nav>
-    <section id="orderGame" aria-label="자모 순서 맞히기" hidden></section>
-    <section id="dictionaryArea" aria-label="사전 탐색">
-      <nav class="dictionaryMenu" aria-label="사전 탐색 메뉴">
+      </nav>
+      <nav id="dictionaryTools" class="dictionaryMenu" aria-label="사전 탐색 하위 메뉴">
         <button id="missionMenu" aria-pressed="false" onclick="mission()">낱말 찾기</button>
         <button id="freeMenu" aria-pressed="true" onclick="free()">자유 탐색</button>
         <button onclick="closed()">사전 닫기</button>
@@ -26,6 +25,11 @@
           <button type="submit">찾기</button>
         </form>
       </nav>
+    </div>
+  </header>
+  <main>
+    <section id="orderGame" aria-label="자모 순서 맞히기" hidden></section>
+    <section id="dictionaryArea" aria-label="사전 탐색">
       <div class="dictionaryLayout">
         <aside class="standing">
           <div class="bookPhoto">
