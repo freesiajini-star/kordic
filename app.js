@@ -124,6 +124,51 @@ new ResizeObserver(() => {
   }
 }).observe(ruler);
 
+const rulerLink = $('rulerLink');
+const standingBook = document.querySelector('.bookPhoto');
+
+function drawRulerLink() {
+  const frame = rulerLink.getBoundingClientRect();
+  if (!frame.width || !frame.height) return;
+  const book = standingBook.getBoundingClientRect();
+  const strip = ruler.getBoundingClientRect();
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  rulerLink.width = Math.round(frame.width * ratio);
+  rulerLink.height = Math.round(frame.height * ratio);
+  const pen = rulerLink.getContext('2d');
+  if (!pen || strip.left <= book.right - 1) return;
+  pen.scale(ratio, ratio);
+
+  const lensX = book.left - frame.left + book.width * 0.74;
+  const lensY = book.top - frame.top + Math.min(68, book.height * 0.16);
+  if (lensY < 17) return;
+  const tipX = strip.left - frame.left + 7;
+  const tipY = strip.top - frame.top + strip.height / 2;
+  const radius = 15;
+  pen.lineCap = 'round';
+  pen.lineJoin = 'round';
+  pen.strokeStyle = '#71502e';
+  pen.lineWidth = 2.5;
+  pen.fillStyle = '#fff8dc40';
+  pen.beginPath();
+  pen.arc(lensX, lensY, radius, 0, Math.PI * 2);
+  pen.fill();
+  pen.stroke();
+  pen.beginPath();
+  pen.moveTo(lensX - 11, lensY + 11);
+  pen.lineTo(lensX - 21, lensY + 21);
+  pen.moveTo(lensX + radius, lensY);
+  pen.bezierCurveTo(lensX + 35, lensY, tipX - 20, tipY, tipX, tipY);
+  pen.moveTo(tipX - 8, tipY - 5);
+  pen.lineTo(tipX, tipY);
+  pen.lineTo(tipX - 8, tipY + 5);
+  pen.stroke();
+}
+
+const rulerLinkResize = new ResizeObserver(drawRulerLink);
+for (const element of [rulerLink, standingBook, ruler]) rulerLinkResize.observe(element);
+standingBook.closest('.standing').addEventListener('scroll', drawRulerLink, { passive: true });
+
 const escapeHTML = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[character]));
@@ -489,6 +534,21 @@ function updateOrderDrag(event, drag) {
   drag.marker.classList.add(after ? 'insertAfter' : 'insertBefore');
 }
 
+function drawGradeCircle(canvas) {
+  const pen = canvas.getContext('2d');
+  if (!pen) return;
+  pen.scale(2, 2);
+  pen.lineCap = 'round';
+  pen.lineJoin = 'round';
+  const circle = new Path2D('M 82 11 C 62 0 39 6 22 21 C 8 34 4 53 9 72 C 15 94 34 104 56 106 C 77 108 98 94 105 72 C 113 48 102 22 82 11 C 74 7 67 6 60 7');
+  pen.strokeStyle = '#d62b24d9';
+  pen.lineWidth = 4.8;
+  pen.stroke(circle);
+  pen.strokeStyle = '#ed533c95';
+  pen.lineWidth = 1.1;
+  pen.stroke(new Path2D('M 80 12 C 55 1 32 13 18 29 C 7 43 7 61 13 77 C 24 101 48 108 67 103 C 89 99 103 80 105 62 C 106 47 101 31 89 20'));
+}
+
 function orderDraw() {
   const complete = orderElapsed !== null;
   const focus = document.activeElement?.dataset.order;
@@ -497,7 +557,9 @@ function orderDraw() {
       '" onclick="orderStart(' + index + ')">' + name + '</button>').join('') +
     '</nav><div class="timer"><span>' + (complete ? '완료 기록' : '경과 시간') +
     '</span><span id="orderTimer" role="timer"></span></div></div>' +
-    '<p><span class="gradeAnchor">카드를</span> 끌거나, 카드와 옮길 위치를 차례로 눌러 사전 순서로 배열하세요.</p>' +
+    '<p><span class="gradeAnchor">카드를' +
+    (complete ? '<canvas class="gradeCircle" width="224" height="224" aria-hidden="true"></canvas>' : '') +
+    '</span> 끌거나, 카드와 옮길 위치를 차례로 눌러 사전 순서로 배열하세요.</p>' +
     '<div class="ordergrid">' + orderCards.map((card, index) =>
       '<button data-order="' + index + '" class="ordercell' + (card.length > 1 ? ' emptyletter' : '') +
       '" aria-pressed="' + (index === orderSelected) + '" ' + (complete ? 'disabled' : '') +
@@ -508,7 +570,10 @@ function orderDraw() {
   $('orderGame').classList.toggle('complete', complete);
   $('orderFeedback').textContent = orderFeedback;
   updateTimer();
-  if (complete) return;
+  if (complete) {
+    drawGradeCircle($('orderGame').querySelector('.gradeCircle'));
+    return;
+  }
   if (focus !== undefined) document.querySelector('[data-order="' + focus + '"]')?.focus();
   for (const button of $('orderGame').querySelectorAll('[data-order]')) {
     const index = Number(button.dataset.order);
