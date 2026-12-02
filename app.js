@@ -82,7 +82,6 @@ for (const [index, [letter, start, wordOffset]] of sectionStarts.entries()) {
     const progress = (wordOffset - firstWord) / (lastStart - firstWord);
     button.style.top = (3 + progress * 88) + '%';
     button.style.left = ((secondTrack ? 48 : 1) + progress * 42) + '%';
-    bookBand.style.top = button.style.top;
     bookBand.style.left = button.style.left;
     button.onclick = () => openAt(start);
     $('letterIndex').append(button);

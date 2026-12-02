@@ -35,7 +35,7 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .bookPhoto { position: relative; width: 100%; }
 .bookPhoto img { display: block; width: 100%; height: auto; }
 .bookBands, .letterIndex { position: absolute; left: 43.3%; right: 16.9%; top: 4.7%; bottom: 4.5%; pointer-events: none; }
-.bookBand { position: absolute; bottom: 0; }
+.bookBand { position: absolute; inset-block: 0; }
 .bookBand.highlight, .bookBand.focused { background: #98621c40; box-shadow: inset 0 0 0 1px #855b2173; }
 .letterIndex { isolation: isolate; }
 .letterIndex button {
