@@ -124,55 +124,6 @@ new ResizeObserver(() => {
   }
 }).observe(ruler);
 
-const rulerLink = $('rulerLink');
-const standingBook = document.querySelector('.bookPhoto');
-
-function drawRulerLink() {
-  const frame = rulerLink.getBoundingClientRect();
-  if (!frame.width || !frame.height) return;
-  const book = standingBook.getBoundingClientRect();
-  const strip = ruler.getBoundingClientRect();
-  const ratio = Math.min(devicePixelRatio || 1, 2);
-  rulerLink.width = Math.round(frame.width * ratio);
-  rulerLink.height = Math.round(frame.height * ratio);
-  const pen = rulerLink.getContext('2d');
-  if (!pen || strip.left <= book.right - 1) return;
-  pen.scale(ratio, ratio);
-
-  const lensX = book.left - frame.left + book.width * 0.74;
-  const lensY = book.top - frame.top + Math.min(68, book.height * 0.16);
-  if (lensY < 17) return;
-  const tipX = strip.left - frame.left + 7;
-  const tipY = strip.top - frame.top + strip.height / 2;
-  const radius = 15;
-  pen.lineCap = 'round';
-  pen.lineJoin = 'round';
-  pen.strokeStyle = '#71502e';
-  pen.lineWidth = 2.5;
-  pen.fillStyle = '#fff8dc40';
-  pen.beginPath();
-  pen.arc(lensX, lensY, radius, 0, Math.PI * 2);
-  pen.fill();
-  pen.stroke();
-  pen.beginPath();
-  pen.moveTo(lensX - 11, lensY + 11);
-  pen.lineTo(lensX - 21, lensY + 21);
-  pen.moveTo(lensX + radius, lensY);
-  pen.bezierCurveTo(lensX + 35, lensY, tipX - 20, tipY, tipX, tipY);
-  pen.moveTo(tipX - 8, tipY - 5);
-  pen.lineTo(tipX, tipY);
-  pen.lineTo(tipX - 8, tipY + 5);
-  pen.stroke();
-}
-
-const rulerLinkResize = new ResizeObserver(drawRulerLink);
-for (const element of [rulerLink, standingBook, ruler]) rulerLinkResize.observe(element);
-standingBook.closest('.standing').addEventListener('scroll', drawRulerLink, { passive: true });
-
-const escapeHTML = value => String(value).replace(/[&<>"']/g, character => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-}[character]));
-
 const readingView = $('view');
 const landscapeReading = matchMedia('(orientation: landscape) and (min-width: 740px)');
 
