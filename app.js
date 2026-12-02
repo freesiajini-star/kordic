@@ -67,6 +67,11 @@ for (const [index, [letter, start, wordOffset]] of sectionStarts.entries()) {
   segment.addEventListener('pointerleave', () => { $('rulerPreview').textContent = rulerHint; });
   $('edge').append(segment);
   if (letter) {
+    const bookBand = document.createElement('div');
+    bookBand.className = 'bookBand';
+    bookBand.style.left = segment.style.left;
+    bookBand.style.width = segment.style.width;
+    $('bookBands').append(bookBand);
     const button = document.createElement('button');
     button.textContent = letter;
     button.setAttribute('aria-label', letter + ' 구간');
@@ -83,10 +88,12 @@ for (const [index, [letter, start, wordOffset]] of sectionStarts.entries()) {
     for (const [enter, leave, state] of [['pointerenter', 'pointerleave', 'highlight'], ['focus', 'blur', 'focused']]) {
       button.addEventListener(enter, () => {
         segment.classList.add(state);
+        bookBand.classList.add(state);
         showRulerPage(label, start, end);
       });
       button.addEventListener(leave, () => {
         segment.classList.remove(state);
+        bookBand.classList.remove(state);
         $('rulerPreview').textContent = rulerHint;
       });
     }
