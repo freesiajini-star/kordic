@@ -40,10 +40,6 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 #q { min-width: 0; width: min(220px, 48vw); min-height: 36px; background: #fffcf6; border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; }
 #task { color: #f8e7bc; font-size: .85rem; font-weight: 650; overflow-wrap: anywhere; }
 .dictionaryLayout { position: relative; display: grid; grid-template-columns: clamp(224px, 33.6vw, 355.6px) minmax(0, 1fr); gap: clamp(12px, 2vw, 28px); align-items: start; }
-.rulerLink {
-  position: absolute; z-index: 3; right: calc(100% - 9px); top: calc(100% - var(--ruler-height) / 2);
-  width: clamp(103px, 12vw, 150px); height: auto; transform: translateY(-50%); pointer-events: none;
-}
 .standing { min-width: 0; }
 .bookPhoto { position: relative; width: 100%; }
 .bookPhoto img { display: block; width: 100%; height: auto; }
@@ -228,7 +224,6 @@ footer a { color: inherit; }
   footer { margin-top: 5px; font-size: .72rem; }
 }
 @media (max-width: 580px) {
-  .rulerLink { display: none; }
   .siteHeader { grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 8px 12px; }
   .headerMenus { grid-template-columns: minmax(0, 1fr); }
   main { padding: 12px; }
