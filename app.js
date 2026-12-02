@@ -28,16 +28,17 @@ async function loadChunk(chunk) {
 
 // Each count is the number of search-index entries within the section's page range.
 const sections = [
-  ['', 28, 268], ['ㄱ', 917, 9085, 0], ['ㄴ', 271, 2590, 0], ['ㄷ', 468, 4350, 1],
-  ['ㄹ', 46, 379, 0], ['ㅁ', 375, 3761, 1], ['ㅂ', 539, 5213, 0],
-  ['ㅅ', 634, 6432, 0], ['ㅇ', 856, 8429, 0], ['ㅈ', 642, 6363, 1],
-  ['ㅊ', 251, 2601, 1], ['ㅋ', 61, 567, 0], ['ㅌ', 139, 1245, 2],
-  ['ㅍ', 176, 1639, 1], ['ㅎ', 368, 3633, 0]
+  ['', 28, 268], ['ㄱ', 917, 9085], ['ㄴ', 271, 2590], ['ㄷ', 468, 4350],
+  ['ㄹ', 46, 379], ['ㅁ', 375, 3761], ['ㅂ', 539, 5213],
+  ['ㅅ', 634, 6432], ['ㅇ', 856, 8429], ['ㅈ', 642, 6363],
+  ['ㅊ', 251, 2601], ['ㅋ', 61, 567], ['ㅌ', 139, 1245],
+  ['ㅍ', 176, 1639], ['ㅎ', 368, 3633]
 ];
 const totalWords = sections.reduce((total, section) => total + section[2], 0);
 let pageOffset = 0;
 let wordOffset = 0;
-for (const [letter, pageCount, wordCount, lane] of sections) {
+let letterIndex = 0;
+for (const [letter, pageCount, wordCount] of sections) {
   const start = pageOffset;
   const segment = document.createElement('div');
   segment.className = 'seg';
@@ -54,7 +55,11 @@ for (const [letter, pageCount, wordCount, lane] of sections) {
     button.textContent = letter;
     button.setAttribute('aria-label', letter + ' 구간');
     button.style.top = ((wordOffset + wordCount / 2) / totalWords * 100) + '%';
-    button.style.left = (18 + lane * 31) + '%';
+    // Read down the first diagonal, then down the second, as in a thumb index.
+    const secondRow = letterIndex >= 8;
+    button.style.left = (secondRow ? 50 + (letterIndex - 8) * 8 : 14 + letterIndex * 5) + '%';
+    if (secondRow) button.classList.add('compactNotch');
+    letterIndex++;
     button.onclick = () => openAt(start);
     $('letterIndex').append(button);
     segment.addEventListener('pointerenter', () => button.classList.add('highlight'));
