@@ -175,23 +175,43 @@ function todayWords() {
 function renderWordbook() {
   const words = todayWords();
   $('wordbookEmpty').hidden = words.length > 0;
+  $('clearWordbook').hidden = words.length === 0;
   $('wordbookList').replaceChildren();
-  for (const { word, page } of words) {
+  for (const { word, page, entry } of words) {
     const item = document.createElement('li');
     const button = document.createElement('button');
     button.textContent = word;
-    button.onclick = () => openAt(page);
+    button.onclick = async () => {
+      if (!await openAt(page)) return;
+      const rows = pages[page];
+      const match = rows?.[entry]?.[0] === word ? entry : rows?.findIndex(row => row[0] === word);
+      if (match === undefined || match < 0) return;
+      const headword = $('view').querySelector('[data-entry="' + page + ',' + match + '"]');
+      const article = headword?.closest('.entry');
+      if (!article) return;
+      article.classList.add('hit');
+      article.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
     item.append(button);
     $('wordbookList').append(item);
   }
 }
 
-function remember(word, page) {
-  const words = todayWords();
-  if (words.some(entry => entry.word === word)) return;
-  words.unshift({ word, page });
+function saveWordbook() {
   try { localStorage.setItem(wordbookKey, JSON.stringify(wordbook)); } catch {}
   renderWordbook();
+}
+
+$('clearWordbook').addEventListener('click', () => {
+  todayWords().length = 0;
+  saveWordbook();
+});
+
+function remember(word, page, entry) {
+  const words = todayWords();
+  if (words.some(entry => entry.word === word)) return;
+  words.unshift({ word, page, entry });
+  saveWordbook();
 }
 
 $('view').addEventListener('click', event => {
@@ -200,7 +220,7 @@ $('view').addEventListener('click', event => {
   const [page, entry] = button.dataset.entry.split(',').map(Number);
   const word = pages[page][entry][0];
   if (!missionMode || word === target) {
-    remember(word, page);
+    remember(word, page, entry);
     button.closest('.entry').classList.add('hit');
     if (missionMode) $('task').textContent = '찾았습니다! ' + target;
   } else if (target) {

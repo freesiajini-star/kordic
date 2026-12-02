@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>국어사전 탐험대</title>
-  <link rel="stylesheet" href="style.css?v=exploration-19">
-  <script src="app.js?v=exploration-19" defer></script>
+  <link rel="stylesheet" href="style.css?v=exploration-20">
+  <script src="app.js?v=exploration-20" defer></script>
 </head>
 <body>
   <header><h1>국어사전 탐험대</h1></header>
@@ -35,7 +35,10 @@
           </div>
           <p class="bookTip">책의 반달 색인을 눌러 펼쳐 보세요.</p>
           <section class="wordbook" aria-labelledby="wordbookTitle">
-            <h2 id="wordbookTitle">내 단어장</h2>
+            <div class="wordbookHeading">
+              <h2 id="wordbookTitle">내 단어장</h2>
+              <button id="clearWordbook" type="button" aria-label="오늘 단어장 비우기" title="오늘 단어장 비우기" hidden>×</button>
+            </div>
             <p id="wordbookEmpty">오늘 찾은 낱말이 여기에 모여요.</p>
             <ul id="wordbookList"></ul>
           </section>
