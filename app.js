@@ -128,6 +128,31 @@ const escapeHTML = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[character]));
 
+const readingView = $('view');
+const landscapeReading = matchMedia('(orientation: landscape) and (min-width: 740px)');
+
+function fitReadingSpread() {
+  const book = readingView.querySelector('.book');
+  if (!book || !landscapeReading.matches || !readingView.clientHeight) return;
+  const style = getComputedStyle(readingView);
+  const maxHeight = readingView.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) + 1;
+  const fits = scale => {
+    book.style.setProperty('--reading-scale', scale);
+    return book.getBoundingClientRect().height <= maxHeight;
+  };
+  if (fits(1)) return;
+  let low = 0.2;
+  let high = 1;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const midpoint = (low + high) / 2;
+    if (fits(midpoint)) low = midpoint;
+    else high = midpoint;
+  }
+  fits(low);
+}
+
+new ResizeObserver(fitReadingSpread).observe(readingView);
+
 function closed() {
   requestId++;
   $('view').setAttribute('aria-busy', 'false');
@@ -164,6 +189,7 @@ async function openAt(index) {
     if (token !== requestId) return false;
     $('view').innerHTML = '<div class="book">' + render(pages[position], position) +
       render(pages[position + 1], position + 1) + '</div>';
+    fitReadingSpread();
     $('num').textContent = (position + 1) + '–' + Math.min(position + 2, TOTAL) + ' / ' + TOTAL + '쪽';
     for (const next of [chunk - 1, chunk + 1]) {
       if (next >= 0 && next < Math.ceil(TOTAL / 50)) loadChunk(next).catch(() => {});

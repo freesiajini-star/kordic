@@ -105,10 +105,10 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .rulerHeading strong { color: var(--ink); }
 .rulerTitle, .rulerIllustration { display: inline-flex; align-items: center; gap: 7px; }
 .rulerBook { position: relative; display: inline-flex; }
-.rulerBook img { width: 16px; height: 23px; object-fit: contain; }
+.rulerBook img { width: 26px; height: 36px; object-fit: contain; }
 .rulerBook::after { content: ""; position: absolute; inset: 19% 15% 15% 45%; outline: 1px solid #9d7130; }
 .rulerSample {
-  position: relative; width: 35px; height: 12px; border: 1px solid #aa8650; border-radius: 2px;
+  position: relative; width: 72px; height: 23px; border: 1px solid #aa8650; border-radius: 2px;
   background: repeating-linear-gradient(90deg, #956b3b38 0 1px, transparent 1px 3px), #ead5a9;
 }
 .rulerSample::before { content: ""; position: absolute; right: 100%; top: 50%; width: 8px; border-top: 1px solid #9d7130; }
@@ -170,16 +170,17 @@ footer { margin-top: 20px; text-align: center; }
 footer a { color: inherit; }
 #orderGame { padding: clamp(12px, 2vw, 25px); background: #fbf5e9; border: 1px solid var(--line); border-radius: 12px; }
 .gameHead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-#orderGame > p { color: var(--muted); margin: 8px 0 14px; }
+#orderGame > p { color: var(--muted); margin: 18px 0 18px; padding-inline-start: 25px; }
 .gradeAnchor { position: relative; display: inline-block; }
 .complete .gradeAnchor::before, .complete .gradeAnchor::after {
-  content: ""; position: absolute; pointer-events: none; inset: -12px -12px;
-  border: 2px solid #aa4138; border-radius: 52% 47% 55% 46% / 53% 49% 52% 48%;
-  transform: rotate(-13deg); opacity: .77;
+  content: ""; position: absolute; pointer-events: none; top: 50%; left: 50%;
+  width: 104px; height: 100px; box-sizing: border-box;
+  border: 4px solid #d62b24; border-radius: 50% 48% 51% 49% / 49% 51% 48% 52%;
+  transform: translate(-50%, -50%) rotate(-12deg); opacity: .85;
 }
 .complete .gradeAnchor::after {
-  inset: -11px -11px -13px -13px; border-width: 1px 2px 1px 1px;
-  border-color: #b75042; transform: rotate(-8deg); opacity: .45;
+  width: 102px; height: 103px; border-width: 2px 3px 2px 3px;
+  border-color: #e33227; transform: translate(-50%, -50%) rotate(-7deg); opacity: .48;
 }
 .timer { display: flex; align-items: baseline; gap: 10px; font-weight: 700; }
 #orderTimer { min-width: 7ch; font-size: clamp(1.65rem, 4vw, 2.7rem); font-variant-numeric: tabular-nums; }
@@ -217,10 +218,10 @@ footer a { color: inherit; }
 }
 @media (orientation: landscape) and (min-width: 740px) {
   body { display: grid; height: 100dvh; grid-template-rows: auto minmax(0, 1fr); }
-  main { width: 100%; min-height: 0; margin: 0 auto; overflow: auto; padding: 8px 16px; }
+  main { width: 100%; min-height: 0; margin: 0 auto; overflow: auto; padding: 7px 8px; }
   #dictionaryArea { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
   .dictionaryLayout {
-    min-height: 0; grid-template-columns: clamp(152px, 22vw, 320px) minmax(0, 1fr); align-items: stretch;
+    min-height: 0; grid-template-columns: clamp(148px, 18vw, 290px) minmax(0, 1fr); gap: 10px; align-items: stretch;
   }
   .standing { min-height: 0; overflow: auto; }
   .bookPhoto { width: min(100%, calc((100dvh - 240px) * .665)); margin-inline: auto; }
@@ -228,11 +229,15 @@ footer a { color: inherit; }
   .reading { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
   .pageRuler { margin-bottom: 7px; }
   .edge { height: 34px; }
-  #view { min-height: 0; overflow: auto; padding: 1px 5px 10px; scrollbar-width: none; }
-  #view::-webkit-scrollbar { display: none; }
+  #view { min-height: 0; overflow: clip; padding: 1px 4px 9px; }
   .book, .waiting { min-height: 100%; }
   .page { min-height: 0; padding-block: 10px 8px; padding-inline: clamp(10px, 1.4vw, 22px); }
-  .entries { column-width: 124px; column-gap: 12px; }
+  .entries { columns: 2; column-gap: 12px; }
+  .guide { font-size: calc(14px * var(--reading-scale, 1)); margin-bottom: calc(12px * var(--reading-scale, 1)); }
+  .entry { font-size: calc(15px * var(--reading-scale, 1)); margin-bottom: calc(9px * var(--reading-scale, 1)); }
+  .entryWord { font-size: calc(18px * var(--reading-scale, 1)); }
+  .ex { font-size: calc(13px * var(--reading-scale, 1)); }
+  .pageNumber { font-size: calc(13px * var(--reading-scale, 1)); }
   .pagination { margin-top: 4px; }
   .pagination button { min-height: 30px; padding-block: 3px; }
   footer { margin-top: 5px; font-size: .72rem; }
