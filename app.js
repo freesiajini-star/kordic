@@ -81,7 +81,11 @@ for (const [index, [letter, start, wordOffset]] of sectionStarts.entries()) {
     const lastStart = sectionStarts[secondTrack ? sectionStarts.length - 1 : secondTrackStart - 1][2];
     const progress = (wordOffset - firstWord) / (lastStart - firstWord);
     button.style.top = (3 + progress * 88) + '%';
-    button.style.left = ((secondTrack ? 48 : 1) + progress * 42) + '%';
+    const horizontalWord = letter === 'ㄹ'
+      ? (sectionStarts[index - 1][2] + nextWord) / 2
+      : wordOffset;
+    const horizontalProgress = (horizontalWord - firstWord) / (lastStart - firstWord);
+    button.style.left = ((secondTrack ? 48 : 1) + horizontalProgress * 42) + '%';
     bookBand.style.left = button.style.left;
     button.onclick = () => openAt(start);
     $('letterIndex').append(button);
