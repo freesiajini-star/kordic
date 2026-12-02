@@ -35,6 +35,11 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .bookPhoto { position: relative; width: 100%; }
 .bookPhoto img { display: block; width: 100%; height: auto; }
 .bookBands, .letterIndex { position: absolute; left: 43.3%; right: 16.9%; top: 4.7%; bottom: 4.5%; pointer-events: none; }
+.bookBands {
+  inset-block: 0;
+  clip-path: polygon(0 2.6%, 26% 3.7%, 73% 4.6%, 100% 4.7%,
+    100% 95.5%, 58% 96.3%, 0 97.3%);
+}
 .bookBand { position: absolute; inset-block: 0; }
 .bookBand.highlight, .bookBand.focused { background: #98621c40; box-shadow: inset 0 0 0 1px #855b2173; }
 .letterIndex { isolation: isolate; }
