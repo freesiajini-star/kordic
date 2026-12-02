@@ -160,6 +160,8 @@ function localDate() {
 }
 
 const wordbookKey = 'kordic.wordbook';
+const koreanWordOrder = new Intl.Collator('ko');
+let wordbookAlphabetical = false;
 let wordbook = { date: '', words: [] };
 try {
   const saved = JSON.parse(localStorage.getItem(wordbookKey));
@@ -176,8 +178,14 @@ function renderWordbook() {
   const words = todayWords();
   $('wordbookEmpty').hidden = words.length > 0;
   $('clearWordbook').hidden = words.length === 0;
+  $('wordbookSort').hidden = words.length === 0;
+  $('wordbookRecent').setAttribute('aria-pressed', !wordbookAlphabetical);
+  $('wordbookAlphabetical').setAttribute('aria-pressed', wordbookAlphabetical);
   $('wordbookList').replaceChildren();
-  for (const { word, page, entry } of words) {
+  const orderedWords = wordbookAlphabetical
+    ? words.slice().sort((a, b) => koreanWordOrder.compare(a.word, b.word))
+    : words;
+  for (const { word, page, entry } of orderedWords) {
     const item = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
@@ -218,6 +226,15 @@ function saveWordbook() {
 $('clearWordbook').addEventListener('click', () => {
   todayWords().length = 0;
   saveWordbook();
+});
+
+$('wordbookRecent').addEventListener('click', () => {
+  wordbookAlphabetical = false;
+  renderWordbook();
+});
+$('wordbookAlphabetical').addEventListener('click', () => {
+  wordbookAlphabetical = true;
+  renderWordbook();
 });
 
 function remember(word, page, entry) {

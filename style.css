@@ -84,6 +84,8 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   padding: 3px 0; border: 0; background: transparent; color: #796f61; font-size: .75rem;
 }
 .wordbook #clearWordbook:hover { color: var(--ink); text-decoration: underline; }
+.wordbookSort { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.wordbook .wordbookSort button { font-size: .75rem; }
 .reading { min-width: 0; }
 .pageRuler { margin-bottom: 12px; }
 .rulerHeading {
