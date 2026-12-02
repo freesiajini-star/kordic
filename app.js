@@ -38,36 +38,51 @@ const totalWords = sections.reduce((total, section) => total + section[2], 0);
 let pageOffset = 0;
 let wordOffset = 0;
 let letterIndex = 0;
+const rulerHint = $('rulerPreview').textContent;
+const showRulerPage = (label, start, end = start) => {
+  $('rulerPreview').textContent = label + ' · ' + (start + 1) +
+    (start === end ? '' : '–' + (end + 1)) + '쪽';
+};
 for (const [letter, pageCount, wordCount] of sections) {
   const start = pageOffset;
+  const label = letter || '앞부분';
   const segment = document.createElement('div');
   segment.className = 'seg';
-  const left = (wordOffset / totalWords * 100) + '%';
-  const top = letterIndex * 5 + '%';
-  segment.style.left = left;
-  segment.style.top = top;
+  segment.style.left = (wordOffset / totalWords * 100) + '%';
   segment.style.width = (wordCount / totalWords * 100) + '%';
-  segment.onclick = event => {
+  if (wordCount / totalWords >= .035) segment.textContent = letter;
+  const pageAt = event => {
     const bounds = segment.getBoundingClientRect();
     const index = Math.floor((event.clientX - bounds.left) / bounds.width * pageCount);
-    openAt(start + Math.max(0, Math.min(pageCount - 1, index)));
+    return start + Math.max(0, Math.min(pageCount - 1, index));
   };
+  segment.onclick = event => openAt(pageAt(event));
+  segment.addEventListener('pointermove', event => showRulerPage(label, pageAt(event)));
+  segment.addEventListener('pointerleave', () => { $('rulerPreview').textContent = rulerHint; });
   $('edge').append(segment);
   if (letter) {
     const button = document.createElement('button');
     button.textContent = letter;
     button.setAttribute('aria-label', letter + ' 구간');
-    button.style.top = top;
-    button.style.left = left;
+    const secondTrack = letterIndex >= 8;
+    const progress = secondTrack ? (letterIndex - 8) / 5 : letterIndex / 7;
+    button.style.top = (7 + progress * 82) + '%';
+    button.style.left = ((secondTrack ? 52 : 9) + progress * 31) + '%';
     letterIndex++;
     button.onclick = () => openAt(start);
     $('letterIndex').append(button);
     segment.addEventListener('pointerenter', () => button.classList.add('highlight'));
     segment.addEventListener('pointerleave', () => button.classList.remove('highlight'));
-    button.addEventListener('pointerenter', () => segment.classList.add('highlight'));
-    button.addEventListener('pointerleave', () => segment.classList.remove('highlight'));
-    button.addEventListener('focus', () => segment.classList.add('focused'));
-    button.addEventListener('blur', () => segment.classList.remove('focused'));
+    for (const [enter, leave, state] of [['pointerenter', 'pointerleave', 'highlight'], ['focus', 'blur', 'focused']]) {
+      button.addEventListener(enter, () => {
+        segment.classList.add(state);
+        showRulerPage(label, start, start + pageCount - 1);
+      });
+      button.addEventListener(leave, () => {
+        segment.classList.remove(state);
+        $('rulerPreview').textContent = rulerHint;
+      });
+    }
   }
   pageOffset += pageCount;
   wordOffset += wordCount;
@@ -80,7 +95,7 @@ const escapeHTML = value => String(value).replace(/[&<>"']/g, character => ({
 function closed() {
   requestId++;
   $('view').setAttribute('aria-busy', 'false');
-  $('view').innerHTML = '<div class="waiting"><h2>국어사전을 펼쳐 보세요</h2><p>왼쪽 책의 옆면이나 자음 색인을 눌러 보세요.</p></div>';
+  $('view').innerHTML = '<div class="waiting"><h2>국어사전을 펼쳐 보세요</h2><p>가로 탐색 띠나 왼쪽 책의 반달 색인을 눌러 보세요.</p></div>';
   $('num').textContent = '사전 닫힘';
 }
 
