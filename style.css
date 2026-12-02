@@ -42,14 +42,15 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 }
 .bookBand { position: absolute; inset-block: 0; }
 .bookBand.highlight, .bookBand.focused { background: #98621c40; box-shadow: inset 0 0 0 1px #855b2173; }
-.letterIndex { isolation: isolate; }
+.letterIndex { isolation: isolate; --notch-width: min(15%, 17px); }
 .letterIndex button {
   position: absolute; display: grid; place-items: center;
-  width: min(15%, 17px); height: min(5%, 23px);
+  width: var(--notch-width); height: min(5%, 23px);
   min-height: 0; padding: 0; border: 0; background: transparent;
   font-size: clamp(.55rem, 1vw, .76rem); font-weight: 650; color: #e9dfc4;
   pointer-events: auto; text-shadow: 0 1px #161e18;
 }
+.letterIndex button:not(:first-child) { margin-left: calc(-1 * var(--notch-width)); }
 .letterIndex button::before {
   content: ""; position: absolute; z-index: 0;
   inset: 0; border-radius: 100% 0 0 100% / 50% 0 0 50%;
