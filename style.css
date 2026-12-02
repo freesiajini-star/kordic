@@ -198,7 +198,7 @@ footer a { color: inherit; }
 }
 @media (orientation: landscape) and (min-width: 740px) {
   body { display: grid; height: 100dvh; grid-template-rows: auto minmax(0, 1fr); }
-  main { width: 100%; min-height: 0; overflow: auto; padding: 8px 16px; }
+  main { width: 100%; min-height: 0; margin: 0 auto; overflow: auto; padding: 8px 16px; }
   #dictionaryArea { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
   .dictionaryLayout {
     min-height: 0; grid-template-columns: clamp(152px, 22vw, 320px) minmax(0, 1fr); align-items: stretch;
@@ -212,6 +212,7 @@ footer a { color: inherit; }
   #view { min-height: 0; overflow: auto; padding: 1px 5px 10px; }
   .book, .waiting { min-height: 100%; }
   .page { min-height: 0; padding-block: 10px 8px; padding-inline: clamp(10px, 1.4vw, 22px); }
+  .entries { column-width: 124px; column-gap: 12px; }
   .pagination { margin-top: 4px; }
   .pagination button { min-height: 30px; padding-block: 3px; }
   footer { margin-top: 5px; font-size: .72rem; }
