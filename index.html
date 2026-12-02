@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>국어사전 탐험대</title>
-  <link rel="stylesheet" href="style.css?v=exploration-28">
-  <script src="app.js?v=exploration-26" defer></script>
+  <link rel="stylesheet" href="style.css?v=exploration-30">
+  <script src="app.js?v=exploration-30" defer></script>
 </head>
 <body>
   <header class="siteHeader">
@@ -55,10 +55,19 @@
         </aside>
         <div class="reading">
           <div class="pageRuler" aria-label="쪽 위치 탐색">
-            <div class="rulerHeading"><strong>쪽 위치 탐색</strong><span id="rulerPreview">탐색 띠에서 원하는 위치를 눌러 보세요.</span></div>
+            <div class="rulerHeading">
+              <div class="rulerTitle">
+                <strong>쪽 위치 탐색</strong>
+                <span class="rulerIllustration" role="img" aria-label="책 옆면을 펼쳐 확대한 탐색 띠">
+                  <span class="rulerBook"><img src="assets/book.png" alt=""></span>
+                  <span class="rulerSample"></span>
+                </span>
+              </div>
+              <span id="rulerPreview">탐색 띠에서 원하는 위치를 눌러 보세요.</span>
+            </div>
             <div id="edge" class="edge" aria-hidden="true"></div>
           </div>
-          <div id="view" aria-busy="false"></div>
+          <div id="view" aria-busy="false" tabindex="0" role="region" aria-label="펼친 사전 본문"></div>
           <nav class="pagination" aria-label="책장 넘기기">
             <button type="button" aria-label="열 장 앞으로" onclick="openAt(p-20)">≪</button>
             <button type="button" onclick="openAt(p-2)">이전</button>

@@ -54,7 +54,6 @@ for (const [index, [letter, start, wordOffset]] of sectionStarts.entries()) {
     const marker = document.createElement('span');
     marker.textContent = letter;
     marker.className = 'rulerLetter';
-    if ('ㄹㅋㅍ'.includes(letter)) marker.classList.add('lower');
     segment.append(marker);
   }
   const pageAt = event => {
@@ -100,6 +99,30 @@ for (const [index, [letter, start, wordOffset]] of sectionStarts.entries()) {
     }
   }
 }
+
+const ruler = $('edge');
+const rulerLetters = [...ruler.querySelectorAll('.rulerLetter')];
+new ResizeObserver(() => {
+  if (!ruler.clientWidth) return;
+  const rulerLeft = ruler.getBoundingClientRect().left + ruler.clientLeft;
+  const centers = rulerLetters.map(marker => {
+    const segment = marker.parentElement.getBoundingClientRect();
+    return segment.left + segment.width / 2 - rulerLeft;
+  });
+  const halfWidths = rulerLetters.map(marker => marker.offsetWidth / 2);
+  const positions = [];
+  for (const [index, center] of centers.entries()) {
+    const min = index === 0 ? halfWidths[index] : positions[index - 1] + halfWidths[index - 1] + halfWidths[index] + 3;
+    positions.push(Math.max(center, min));
+  }
+  let right = ruler.clientWidth;
+  for (let index = positions.length - 1; index >= 0; index--) {
+    const half = halfWidths[index];
+    positions[index] = Math.min(positions[index], right - half);
+    right = positions[index] - half - 3;
+    rulerLetters[index].style.marginLeft = (positions[index] - centers[index]) + 'px';
+  }
+}).observe(ruler);
 
 const escapeHTML = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -448,7 +471,7 @@ function orderDraw() {
       '" onclick="orderStart(' + index + ')">' + name + '</button>').join('') +
     '</nav><div class="timer"><span>' + (complete ? '완료 기록' : '경과 시간') +
     '</span><span id="orderTimer" role="timer"></span></div></div>' +
-    '<p>카드를 끌거나, 카드와 옮길 위치를 차례로 눌러 사전 순서로 배열하세요.</p>' +
+    '<p><span class="gradeAnchor">카드를</span> 끌거나, 카드와 옮길 위치를 차례로 눌러 사전 순서로 배열하세요.</p>' +
     '<div class="ordergrid">' + orderCards.map((card, index) =>
       '<button data-order="' + index + '" class="ordercell' + (card.length > 1 ? ' emptyletter' : '') +
       '" aria-pressed="' + (index === orderSelected) + '" ' + (complete ? 'disabled' : '') +
