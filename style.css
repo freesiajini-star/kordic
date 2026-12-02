@@ -50,7 +50,7 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   font-size: clamp(.55rem, 1vw, .76rem); font-weight: 650; color: #e9dfc4;
   pointer-events: auto; text-shadow: 0 1px #161e18;
 }
-.letterIndex button:not(:first-child) { margin-left: calc(-1 * var(--notch-width)); }
+.letterIndex button { margin-left: calc(-.5 * var(--notch-width)); }
 .letterIndex button::before {
   content: ""; position: absolute; z-index: 0;
   inset: 0; border-radius: 100% 0 0 100% / 50% 0 0 50%;
@@ -58,7 +58,6 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   box-shadow: inset 2px 1px 3px #1b1913bf, 1px 0 #fff3d7, -1px 0 #9f8257;
 }
 .letterIndex button span { position: relative; z-index: 1; line-height: 1; pointer-events: none; }
-.letterIndex button[aria-label="ㄹ 구간"] span { top: -.8em; }
 .letterIndex button[aria-label="ㅎ 구간"]::before {
   box-shadow: inset 2px 1px 3px #1b1913bf, -1px 0 #9f8257;
 }

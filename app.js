@@ -78,11 +78,10 @@ for (const [index, [letter, start, wordOffset]] of sectionStarts.entries()) {
     button.append(glyph);
     button.setAttribute('aria-label', letter + ' 구간');
     const secondTrack = index >= secondTrackStart;
-    const firstWord = sectionStarts[secondTrack ? secondTrackStart : 1][2];
-    const lastStart = sectionStarts[secondTrack ? sectionStarts.length - 1 : secondTrackStart - 1][2];
-    const progress = (wordOffset - firstWord) / (lastStart - firstWord);
-    button.style.top = (3 + progress * 88) + '%';
-    button.style.left = segment.style.left;
+    const firstIndex = secondTrack ? secondTrackStart : 1;
+    const trackLength = secondTrack ? sectionStarts.length - secondTrackStart : secondTrackStart - 1;
+    button.style.top = ((index - firstIndex) / trackLength * 100) + '%';
+    button.style.left = ((wordOffset + wordCount / 2) / totalWords * 100) + '%';
     button.onclick = () => openAt(start);
     $('letterIndex').append(button);
     segment.addEventListener('pointerenter', () => button.classList.add('highlight'));
