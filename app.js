@@ -491,13 +491,13 @@ function drawGradeCircle(canvas) {
   pen.scale(2, 2);
   pen.lineCap = 'round';
   pen.lineJoin = 'round';
-  const circle = new Path2D('M 82 11 C 62 0 39 6 22 21 C 8 34 4 53 9 72 C 15 94 34 104 56 106 C 77 108 98 94 105 72 C 113 48 102 22 82 11 C 74 7 67 6 60 7');
+  const circle = new Path2D('M 82 11 C 62 0 39 6 22 21 C 8 34 4 53 9 72 C 15 94 34 104 56 106 C 77 108 98 94 105 72 C 113 48 103 29 87 17');
   pen.strokeStyle = '#d62b24d9';
-  pen.lineWidth = 4.8;
+  pen.lineWidth = 5.76;
   pen.stroke(circle);
   pen.strokeStyle = '#ed533c95';
-  pen.lineWidth = 1.1;
-  pen.stroke(new Path2D('M 80 12 C 55 1 32 13 18 29 C 7 43 7 61 13 77 C 24 101 48 108 67 103 C 89 99 103 80 105 62 C 106 47 101 31 89 20'));
+  pen.lineWidth = 1.32;
+  pen.stroke(new Path2D('M 80 12 C 55 1 32 13 18 29 C 7 43 7 61 13 77 C 24 101 48 108 67 103 C 89 99 103 80 105 62 C 106 47 101 31 90 22'));
 }
 
 function orderDraw() {
