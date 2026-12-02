@@ -37,21 +37,22 @@ nav, #search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .bookBands, .letterIndex { position: absolute; left: 43.3%; right: 16.9%; top: 4.7%; bottom: 4.5%; pointer-events: none; }
 .bookBand { position: absolute; inset-block: 0; }
 .bookBand.highlight, .bookBand.focused { background: #98621c40; box-shadow: inset 0 0 0 1px #855b2173; }
+.letterIndex { isolation: isolate; }
 .letterIndex button {
   position: absolute; display: grid; place-items: center;
   width: min(15%, 17px); height: min(5%, 23px);
-  min-height: 0; padding: 0; border: 0; background: transparent; isolation: isolate;
+  min-height: 0; padding: 0; border: 0; background: transparent;
   font-size: clamp(.55rem, 1vw, .76rem); font-weight: 650; color: #e9dfc4;
   pointer-events: auto; text-shadow: 0 1px #161e18;
 }
 .letterIndex button::before {
-  content: ""; position: absolute; z-index: -1;
+  content: ""; position: absolute; z-index: 0;
   inset: 0; border-radius: 100% 0 0 100% / 50% 0 0 50%;
   background: linear-gradient(100deg, #4b442f, #26352a 43%, #344434);
   box-shadow: inset 2px 1px 3px #1b1913bf, 1px 0 #fff3d7, -1px 0 #9f8257;
 }
-/* ㄹ and ㅁ start close together. Keep their heights and separate their hit targets. */
-.letterIndex button[aria-label="ㄹ 구간"] { transform: translateX(-100%); }
+.letterIndex button span { position: relative; z-index: 1; pointer-events: none; }
+.letterIndex button[aria-label="ㄹ 구간"] span { top: -.6em; }
 .letterIndex button[aria-label="ㅎ 구간"]::before {
   box-shadow: inset 2px 1px 3px #1b1913bf, -1px 0 #9f8257;
 }

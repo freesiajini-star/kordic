@@ -73,7 +73,9 @@ for (const [index, [letter, start, wordOffset]] of sectionStarts.entries()) {
     bookBand.style.width = segment.style.width;
     $('bookBands').append(bookBand);
     const button = document.createElement('button');
-    button.textContent = letter;
+    const glyph = document.createElement('span');
+    glyph.textContent = letter;
+    button.append(glyph);
     button.setAttribute('aria-label', letter + ' 구간');
     const secondTrack = index >= secondTrackStart;
     const firstWord = sectionStarts[secondTrack ? secondTrackStart : 1][2];
