@@ -124,6 +124,10 @@ new ResizeObserver(() => {
   }
 }).observe(ruler);
 
+const escapeHTML = value => String(value).replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[character]));
+
 const readingView = $('view');
 const landscapeReading = matchMedia('(orientation: landscape) and (min-width: 740px)');
 
